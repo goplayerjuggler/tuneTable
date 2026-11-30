@@ -25,5 +25,5 @@ K:Ddor
 (3 d2 A2 c2 B<G|(3A2F2A2 G<E |(3F2D2F2 E<C |D2 D4 :|
 (3 A,2 D2F2 E<C | D>E F<G A2 | (3 A,2 D2F2 E<C | (3D2_B,2D2 A,2|
 (3 A,2 D2F2 E<C | D>E F<G A2 |(3 d2 A2 G2 E>C|  D2 D4 |]
-`
+` //todo 261127:parts; youtube ref [link](https://www.youtube.com/watch?v=IIdA9DUdftE)  (à partir de 7'20)
 };

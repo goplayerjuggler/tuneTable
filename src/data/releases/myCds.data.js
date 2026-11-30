@@ -111,24 +111,13 @@ export default [
 				duration: "04:52",
 				tunes: [
 					{ name: "Mo Ghloine Uisce Beatha", rhythm: "song" },
-					{
-						theSessionId: 15784,
-						name: "Eklunda Polska"
-					}
+					{ theSessionId: 15784, name: "Eklunda Polska" }
 				],
 				credits: [
 					"nicgabhann_ca",
 					"omaonaigh_ci",
-					{
-						id: "ocurrain_ca",
-						instruments: ["voc", "bouzouki"],
-						indexes: [0]
-					},
-					{
-						id: "ocurrain_ca",
-						instruments: ["bouzouki"],
-						indexes: [1]
-					}
+					{ id: "ocurrain_ca", instruments: ["voc", "bouzouki"], indexes: [0] },
+					{ id: "ocurrain_ca", instruments: ["bouzouki"], indexes: [1] }
 				]
 			},
 			{
@@ -138,17 +127,10 @@ export default [
 				duration: "04:30",
 				tunes: [
 					// An Cailín Rua /The Flogging / Dinkie’s
-					{
-						theSessionId: 25377,
-						rhythm: "song"
-					},
+					{ theSessionId: 25377, rhythm: "song" },
 					{ theSessionId: 195 },
 					{ theSessionId: 24 },
-					{
-						theSessionId: 25377,
-						name: "An Calín Rua",
-						rhythm: "song"
-					}
+					{ theSessionId: 25377, name: "An Calín Rua", rhythm: "song" }
 				],
 				credits: [
 					{ id: "nicgabhann_ca", indexes: [0, 1, 3] },
@@ -159,11 +141,7 @@ export default [
 						instruments: ["voc", "bouzouki"],
 						indexes: [0, 3]
 					},
-					{
-						id: "ocurrain_ca",
-						instruments: ["bouzouki"],
-						indexes: [1, 2]
-					}
+					{ id: "ocurrain_ca", instruments: ["bouzouki"], indexes: [1, 2] }
 				]
 			}
 		]
@@ -251,7 +229,8 @@ export default [
 					{ ttId: 663 },
 					{
 						theSessionId: 177,
-						notes: "I like Munnelly's setting a lot."
+						notes:
+							"I like Munnelly's setting a lot. Here he starts with the third part and then plays the whole thing twice: CCAABBCCAABBCC."
 						//todo?: transcribe?
 					}
 				],

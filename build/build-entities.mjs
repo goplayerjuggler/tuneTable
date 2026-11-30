@@ -83,11 +83,16 @@ const releaseIdentifier = (release) => {
 const asCredit = (credit) =>
   typeof credit === "string" ? { id: credit } : credit;
 
-/** A credit naming a known artist, with no role or instrument of its own, gets the artist's first instrument. */
+/** A credit naming a known artist, with no role or instrument of its own, and without the flag allInstruments, gets the artist's first instrument. */
 const withDefaultInstrument = (credit, resolveArtist) => {
   if (credit.role || credit.instruments?.length) return credit;
-  const instrument = resolveArtist(credit)?.instruments?.[0];
-  return instrument ? { ...credit, instruments: [instrument] } : credit;
+  const resolved = resolveArtist(credit);
+  const instruments = credit.allInstruments
+    ? resolved?.instruments
+    : [resolved?.instruments?.[0]];
+  return instruments && instruments.length && instruments[0]
+    ? { ...credit, instruments }
+    : credit;
 };
 
 // ─── Normalisation ────────────────────────────────────────────────────────────
@@ -448,10 +453,12 @@ export async function loadEntities(
       withDefaultInstruments(release)
     ); // `references`: published as references, not as part of the release
   const resolvers = entityResolvers(visibleArtists, visibleReleases);
-  const references = referencePairs.filter(visible).map(({ entry }) => ({
-    ...withDefaultInstruments(entry),
-    id: referenceId(entry)
-  }));
+  const references = referencePairs
+    .filter(visible)
+    .map(({ entry }) => ({
+      ...withDefaultInstruments(entry),
+      id: referenceId(entry)
+    }));
 
   return {
     references,

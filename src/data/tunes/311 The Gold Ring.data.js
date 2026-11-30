@@ -12,21 +12,6 @@ BAG A2d cAF G2A|BAG AdB`,
 	theSessionId: 37,
 	references: [
 		{
-			artists: "Dónal Lunny & his band",
-			url: "https://youtu.be/gVLtA4uX_NM?t=155",
-			notes: `1987, Live at the National Concert Hall, Dublin
-Nollaig Ní Cathasaigh: Fiddle, Viola
-Cormac Breathnach: Flute
-Arty McGlynn: Guitar
-Manus Lunny: Bouzouki
-Seá n Óg Potts: Uilleann pipes, Keyboards
-Damien Quinn: Bodhrán
-Steve White: Congas, Percussion
-Dónal Lunny: Bouzouki, Keyboards
-
-In this recording the last part is just played once, not twice. You could say the structure is AABBCCDDEEFFG`
-		},
-		{
 			artists: "Sult Ceol",
 			url: "https://www.youtube.com/watch?v=iPmJHJ0wYiQ&t=7s",
 			notes: "harp, concertina, whistle and Uileann Pipes"

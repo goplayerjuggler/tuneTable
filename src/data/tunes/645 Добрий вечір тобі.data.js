@@ -1,5 +1,4 @@
 export default {
-	excludeFromDefault: true,
 	groups: "alora",
 	tags: ["song"],
 	parts: "A",

@@ -56,6 +56,11 @@ export default [
 	},
 	{ id: "linnane_to", name: "Tony Linnane", instrument: "fiddle" },
 	{
+		id: "lunny_do",
+		name: "Dónal Lunny",
+		instruments: ["bouzouki", "keyboards"]
+	},
+	{
 		id: "macmahon_to",
 		name: "Tony MacMahon",
 		instrument: "accordion",
@@ -115,6 +120,11 @@ https://www.tg4.ie/en/other-brands/gradam-ceoil/previous-winners/special-contrib
 		id: "ocurrain_ca",
 		name: "Cathal Ó Curráin",
 		instruments: ["bouzouki", "vocals", "fiddle"]
+	},
+	{
+		id: "ogpotts_se",
+		name: "Seán Óg Potts",
+		instruments: ["uPipes", "keyboards"]
 	},
 	{ id: "omaonaigh_ci", name: "Ciarán Ó Maonaigh", instrument: "fiddle" },
 	{ id: "omurchu_ma", name: "Marcas Ó Murchú", instrument: "flute" },

@@ -1,4 +1,13 @@
 export default {
+	// accordion: { qId: 79838, en: "accordion", fr: "accordéon" },
+	accordion: {
+		qId: 379269,
+		//en: "melodeon",
+		en: "accordion",
+		fr: "accordéon"
+		//en: "diatonic button accordion",
+		//fr: "accordéon diatonique"
+	},
 	banjo: { qId: 258896, en: "banjo", fr: "banjo" },
 	bodhrán: { qId: 244976, en: "bodhrán", fr: "bodhrán" },
 	bouzouki: { qId: 322675, en: "bouzouki", fr: "bouzouki" },
@@ -7,6 +16,7 @@ export default {
 	concertina: { qId: 593050, en: "concertina", fr: "concertina" },
 	dance: { qId: 11639, en: "dance", fr: "danse" },
 	fiddle: { qId: 132533685, en: "fiddle", fr: "violon" },
+	keyboards: { qId: 1343007, en: "keyboards", fr: "claviers" },
 	guitar: { qId: 6607, en: "guitar", fr: "guitare" },
 	hFiddle: { qId: 178933, en: "Hardanger fiddle", fr: "violon Hardanger" },
 	vielle: { qId: 207821, en: "hurdy-gurdy", fr: "vielle à roue" },
@@ -17,16 +27,9 @@ export default {
 		fr: "flûte"
 	},
 	jHarp: { qId: 5994, en: "jew's harp", fr: "guimbarde" },
-	// accordion: { qId: 79838, en: "accordion", fr: "accordéon" },
-	accordion: {
-		qId: 379269,
-		//en: "melodeon",
-		en: "accordion",
-		fr: "accordéon"
-		//en: "diatonic button accordion",
-		//fr: "accordéon diatonique"
-	},
+
 	nyckelharpa: { qId: 182718, en: "nyckelharpa", fr: "nyckelharpa" },
+
 	pAccordion: {
 		qId: 264376,
 		en: "piano accordion",
