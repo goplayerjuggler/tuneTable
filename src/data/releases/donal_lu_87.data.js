@@ -15,8 +15,8 @@ export default {
 		{ name: "Damien Quinn", instrument: "bodhrán" }
 	],
 	lead: 1,
-	notes:
-		"Beo Beathaioch Sa Cheolaras Naisiunta (Live at the National Concert Hall), Dublin",
+	notes: `Beo Beathaioch Sa Cheolaras Naisiunta (Live at the National Concert Hall), Dublin
+I listened to this album dozens of times back around 1990; it had a big impact on me. The start of a journey…`,
 	references: [
 		{
 			trackNumber: 1,
