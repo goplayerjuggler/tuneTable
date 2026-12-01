@@ -846,13 +846,13 @@ async function deleteTune(tuneIndex) {
 	applyFilters();
 }
 
+// The context menu closes (and is removed from the DOM) before this runs, so
+// only the row needs updating; the menu item is rebuilt from tune.selected
+// the next time the menu opens.
 function toggleTuneSelected(tuneIndex, row) {
 	const tune = window.filteredData[tuneIndex];
 	tune.selected = !tune.selected;
 	row.classList.toggle("tune-selected", tune.selected);
-	const btn = row.querySelector(".btn-select");
-	btn.textContent = tune.selected ? "☑" : "☐";
-	btn.classList.toggle("btn-select--checked", tune.selected);
 }
 
 function expandNotes(btn) {

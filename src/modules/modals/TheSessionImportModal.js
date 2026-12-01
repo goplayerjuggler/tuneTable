@@ -138,7 +138,7 @@ export default class TheSessionImportModal extends Modal {
       
     </div>
 	<div class="form-actions">
-		  <button id="import-btn" class="btn btn--primary" type="button">
+		  <button id="import-btn" class="btn btn-primary" type="button">
 			Import
 		  </button>
 		  <button id="copy-btn" class="btn btn--secondary" type="button" style="display:none">
