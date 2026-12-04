@@ -3,7 +3,7 @@ export default {
 	accordion: {
 		qId: 379269,
 		//en: "melodeon",
-		en: "accordion",
+		en: "button accordion",
 		fr: "accordéon"
 		//en: "diatonic button accordion",
 		//fr: "accordéon diatonique"
@@ -14,6 +14,8 @@ export default {
 	cabrette: { qId: 1024962, en: "“cabrette” bagpipes", fr: "cabrette" },
 	cello: { qId: 8371, en: "cello", fr: "violoncelle" },
 	concertina: { qId: 593050, en: "concertina", fr: "concertina" },
+	bfConcertina: { en: "B♭/F concertina" },
+	cgConcertina: { en: "C/G concertina" },
 	dance: { qId: 11639, en: "dance", fr: "danse" },
 	fiddle: { qId: 132533685, en: "fiddle", fr: "violon" },
 	keyboards: { qId: 1343007, en: "keyboards", fr: "claviers" },
@@ -27,9 +29,7 @@ export default {
 		fr: "flûte"
 	},
 	jHarp: { qId: 5994, en: "jew's harp", fr: "guimbarde" },
-
 	nyckelharpa: { qId: 182718, en: "nyckelharpa", fr: "nyckelharpa" },
-
 	pAccordion: {
 		qId: 264376,
 		en: "piano accordion",

@@ -16,11 +16,12 @@ export default [
 				trackNumber: 1,
 				url: "https://munnellymusic.bandcamp.com/track/the-girl-that-broke-my-heart-s-an-sa-cheo-reels",
 				tunes: [
-					{ ttId: 663 },
+					{ ttId: 663, n: 2 },
 					{
 						theSessionId: 177,
 						notes:
-							"I like Munnelly's setting a lot. Here he starts with the third part and then plays the whole thing twice: CCAABBCCAABBCC."
+							"I like Munnelly's setting a lot. Here he starts with the third part and then plays the whole thing twice: CCAABBCCAABBCC.",
+						n: "7/3"
 						//todo?: transcribe?
 					}
 				],
@@ -35,6 +36,12 @@ export default [
 				trackNumber: 2,
 				tunes: [14933, 11480],
 				duration: "4:06"
+			},
+			{
+				trackNumber: 9,
+				tunes: [585, { theSessionId: 3802, name: "Mary Brennan's" }],
+				duration: "2:14",
+				url: "https://munnellymusic.bandcamp.com/track/the-pride-of-the-flock-mary-brennans-flings"
 			}
 		]
 	}

@@ -6,15 +6,12 @@ export default {
 T:Arthur
 O:France
 C:Eric Thézé
+S:Jason O’Rourke
 R:Mazurka
 M:3/4
 L:1/8
-D: The Northern Concertina
-F:https://jasonorourke.bandcamp.com/track/laguilette-arthur
 Z:abc-transcription Malcolm Schonfield%, 2020-03-11,12; 2023-07-05,06
 Z:abc-copyright CC BY-NC-SA 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/)
-S:Jason O’Rourke, concertina; Teresa Clarke, piano; Tim Edey, guitar; Seonaid Murray, tenor saxophone; Stevie Dunne, guitar
-N: * [L’Aguilette](ttId=524) / Arthur
 N: * [Eric Thézé](https://www.erictheze.com) and [Jason O’Rourke](https://jasonorourke.info/) have kindly given me their permission to share this transcription.
 N: * I tagged this entry as AABB but one could also parse it as AABB AA’BB CC’B’B’;
 N: with C being derived from A.

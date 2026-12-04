@@ -6,13 +6,9 @@ export default {
 T:L’Aguilette
 C:Fabio Colussi
 O: Italy
-D: The Northern Concertina
-S:Jason O’Rourke, concertina; Teresa Clarke, piano; Tim Edey, guitar; Seonaid Murray, tenor saxophone; Stevie Dunne, guitar
+S:Jason O’Rourke
 F:https://jasonorourke.bandcamp.com/track/laguilette-arthur
-N: * I made a complete score of this in 2018, but as I wasn’t succesful in getting in touch with 
-N: Fabio Colussi, to get his permission, I prefer not to publish it. Pity, but c’est la vie…
-N: It’s a lovely tune that’s beautifully played; highly recommended.
-N: * L’Aguilette / [Arthur](ttId=523)
+H: * I made a complete score of this in 2018, but as I wasn’t succesful in getting in touch with Fabio Colussi, to get his permission, I prefer not to publish it. Pity, but c’est la vie… It’s a lovely tune that’s beautifully played; highly recommended.
 R: Mazurka
 M: 3/4
 L: 1/8
