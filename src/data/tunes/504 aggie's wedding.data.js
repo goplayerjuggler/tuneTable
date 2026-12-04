@@ -3,7 +3,7 @@ export default {
 	parts: "AB",
 	abc: `X:1
 T:Aggie's Wedding
-C:Jason O'Rourke
+C:Jason O’Rourke
 R:reel
 Z:abc-transcription Malcolm Schonfield
 L:1/16

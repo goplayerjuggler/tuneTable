@@ -3,7 +3,7 @@ export default {
 
 	abc: `X:1
 T:The Frozen Mouse
-C:Jason O'Rourke
+C:Jason O’Rourke
 R:polka
 L:1/8
 M:4/4
