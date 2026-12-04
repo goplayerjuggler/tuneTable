@@ -13,7 +13,7 @@ K: Dmix
 dcAd cAGA DEEA GAAA| dcAd cAGA DEAG EDDD|
 dcAd cAGA DEEA GAAA| dcAd cAGA DEAG EDDD||
 Adde dcAd eggf dcAB| ccec gced cAGE EDDD|
-Adde dcAB cBcd efge| f/g/a ge d2^cd eaag eAce|]
+Adde dcAB cBcd efge| f/g/age d2^cd eaag eAce|]
 `,
 	theSessionId: 25191
 };

@@ -14,7 +14,7 @@ L: 1/8
 K: Gmaj
 |: dc | BG G2 FGAB c3 d cBce|d3 e dcBd cBAc BAGB|[M:3/2] AFDF AGGF [1 G2:| [2G4||
 M:3/2
-|: g2 dg Bgdg baa^g|a2 ea caea c'aaf| g2 dg Bgdg bagf 
+|: g2 dg Bgdg baa^g|a2 ea caea c'aaf| g2 dg Bgdg bagf |
 gedB cBAc BAGB| AFDF AGGF [1G4 :| [2!D.C.!G2 |]`,
 		`X:1
 T:Beggar Tremblay's Dream
