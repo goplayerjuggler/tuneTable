@@ -10,8 +10,8 @@ Thèmes :
 La première polka était jouée par Gustave Ythier violoneux du Falgoux (15) et la seconde par Alfred Mouret d’Augères-Basses (63).
 Vidéo : Thomas Restoin`,
 		credits: [
-			{ name: "Gaël d'Abadie", instrument: ["fiddle"] },
 			{ name: "Michel Lougnabem", instrument: ["fiddle"] },
+			{ name: "Gaël d'Abadie", instrument: ["fiddle"] },
 			{ name: "Zsófi Várkonyi", instrument: ["fiddle"] },
 			{ name: "Jean Bouteloup", instrument: ["fiddle"] }
 		],
