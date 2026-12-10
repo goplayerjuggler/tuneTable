@@ -14,8 +14,8 @@ M: 4/4
 L: 1/16
 K: G
 P:I
-gf|"C/E"edBA "D/F#""_v0"GEDE "G"G2"_v1"BG  "_v2"d2Bd|"C/E" "_v3,v4"e2dB "_v5,v6"A2GA "Em""_v7"Beed efgf|
-"C/E"edBA "D/F#)"GEDE   "G" "_v8"G2BG dGBd|"C/E"e2dB A2GA "Em""_v9"Beed  "_v10,v11"e2ge||
+gf|"C/E"edBA "D/F#""_v0"GEDE "G"G2"_v1"BG  "_v2"d2Bd|"C/E" "_v3,v4"e2dB "_v5,v6"A2GA "D/F""_v7"Beed efgf|
+"C/E"edBA "(D/F#)"GEDE   "G" "_v8"G2BG dGBd|"Em"e2dB A2GA "D""_v9"Beed  "_v10,v11"e2ge||
 P:II
 "G"dega bg~g2   "D"agef "G"~g3e|"G"dega bg~g2 "C"aged eage|
 "G"dega bg~g2   "D"agef "G"~g3a|"G"bgaf gfed !coda!"Em"Beed ef!D.C.!||

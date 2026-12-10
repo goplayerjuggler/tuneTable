@@ -52,7 +52,7 @@
   ],
   "dependencies": {
     "@daypilot/modal": "^3.17.0",
-    "@goplayerjuggler/abc-tools": "1.1.13",
+    "@goplayerjuggler/abc-tools": "1.1.14",
     "pako": "^2.1.0"
   },
   "devDependencies": {
