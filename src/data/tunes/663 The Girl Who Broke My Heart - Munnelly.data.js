@@ -20,7 +20,7 @@ GEDB, ~A,4 B,C^DB,  E2G/A/B | AcBA GEB,2 ~E3z :|
  EDB,C | !tenuto!D4 B,~B3 BAFE FEFc | BAFE DB,A,B, ~E3F EDB,C | 
 !tenuto!D4 B,~B3 ~B3c BAFB | BAFE DB,A,B, ~E3F EDB,C | 
 !tenuto!D4 B,~B3 BAFE FEFc | BAFE DB,A,B, ~E3F EDB,C | 
-!tenuto!D4 B,~B3 BAFE FEFc | BAFE DB,A,B, ~E3F  y
+!tenuto!D4 B,~B3 BAFE FEFc | BAFE DB,A,B, ~E3F  y |
 |: FEF/G/A |Beef edBc ~d3f eBd2- | defd BABd efdf e3f | 
 edBc deBd AFED B,3B|BAFE DB,A,B, [1E3F :|2 E4 |]
 `, //todo do more on this?

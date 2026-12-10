@@ -18,7 +18,13 @@ Vidéo : Thomas Restoin`,
 		year: 2026,
 		duration: "2:05",
 		tunes: [
-			{ ttId: 671, n: 3, abcX: 1 },
+			{
+				ttId: 671,
+				n: 3,
+				abcX: 1,
+				notes:
+					"Il y a [une autre polka du même nom](ttId=670) ayant la même seconde partie que celle-ci, mais avec une première partie différente et forte intéressante. La seconde partie de cette autre polka est « doublée »."
+			},
 			{ ttId: 672, n: 3, abcX: 1 }
 		]
 	}

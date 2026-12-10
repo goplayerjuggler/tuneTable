@@ -39,7 +39,7 @@ export default {
 	spoons: { qId: 1879664, en: "spoons", fr: "cuillères" },
 	uPipes: { qId: 543833, en: "uilleann pipes", fr: "cornemuse irlandaise" },
 	viola: { qId: 80284, en: "viola", fr: "alto" },
-	voc: { qId: 17172850, en: "voice", fr: "voix" },
+	voc: { qId: 17172850, en: "vocals", fr: "voix" },
 	wFlute: { qId: 1685320, en: "willow flute", fr: "Seljefløyte" },
 	whistle: { qId: 94994406, en: "tin whistle", fr: "whistle" }
 };

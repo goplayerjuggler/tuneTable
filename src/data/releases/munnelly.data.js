@@ -7,7 +7,7 @@ export default [
 		urls: ["https://munnellymusic.bandcamp.com/album/retro"],
 		credits: [
 			{ id: "munnelly_da", instruments: ["accordion", "piano"] },
-			"conneely_mi"
+			{ id: "conneely_mi", instrument: "bouzouki" }
 		],
 		lead: 1,
 
@@ -42,6 +42,30 @@ export default [
 				tunes: [585, { theSessionId: 3802, name: "Mary Brennan's" }],
 				duration: "2:14",
 				url: "https://munnellymusic.bandcamp.com/track/the-pride-of-the-flock-mary-brennans-flings"
+			}
+		]
+	},
+	{
+		id: "OLD SCHOOL",
+		title: "OLD SCHOOL",
+		theSessionRecordingId: 8512,
+		year: 2026,
+		urls: ["https://munnellymusic.bandcamp.com/album/old-school"],
+		credits: [
+			"conneely_mi",
+			"munnelly_da",
+			{ name: "Caitríona Ní Cheannabháin", instrument: "voc" }
+		],
+		references: [
+			{
+				url: "https://munnellymusic.bandcamp.com/track/mick-conneelys-fling-the-piper-barry",
+				trackNumber: 2,
+				tunes: [
+					{ ttId: 673, n: 4 },
+					{ ttId: 674, n: 4 }
+				],
+				credits: ["conneely_mi", "munnelly_da"],
+				duration: "2:57"
 			}
 		]
 	}

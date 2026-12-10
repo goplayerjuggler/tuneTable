@@ -11,7 +11,7 @@ M: 12/8
 L: 1/8
 K:Dmix
 |: ABA Adc Adc AFD | GFG cAG EFE EFG | ABA Adc Adc AFD | DEF GFG AFD [1 DFG :| DFA ||
-|: ded daf gdB cAF | GFG cAG EFE EFG | ABA Aaf  gdB cAF | GFG EFG DFA DFA :|
+|: ded daf gdB cAF | GFG cAG EFE EFG | ABA Aaf  gdB cAF | GFG EFG AFD DFA :|
 K:D
 |: ded def gfg efg | fed dcd ecA age | ded def gfg efg | faf gec edc [1d2A :|2d2=c|
 K:D mix

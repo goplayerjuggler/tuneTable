@@ -24,7 +24,11 @@ export default [
 		url: "https://www.itma.ie/playlists/selections-from-the-caoimhin-mac-aoidh-collection-may-2025"
 	},
 	{ id: "clarke_te", name: "Teresa Clarke", instruments: ["fiddle", "piano"] },
-	{ id: "conneely_mi", name: "Mick Conneely", instrument: "bouzouki" },
+	{
+		id: "conneely_mi",
+		name: "Mick Conneely",
+		instruments: ["fiddle", "bouzouki"]
+	},
 	{ id: "conway_br", name: "Brian Conway", instrument: "fiddle" },
 	{ id: "demarco_to", name: "Tony DeMarco", instrument: "fiddle" },
 	{
