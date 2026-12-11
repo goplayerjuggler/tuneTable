@@ -1,7 +1,10 @@
 export default [
 	{
 		//polkas piqués
-		urls: ["https://www.facebook.com/share/v/1QXBi1vUKG/"],
+		urls: [
+			"https://www.facebook.com/share/v/1QXBi1vUKG/",
+			"https://www.youtube.com/watch?v=qHDm7Ht9sCw"
+		],
 		notes: `[Boeuf Trad](https://www.facebook.com/BoeufTrad/reels/)
 Calendrier de l'Avent Trad 2026, danseur·euses Jour 6 - Polka piquée
 Enregistrement fait dans le cadre d'un stage de danse chez les Brayauds : les danseurs et danseuses sont des stagiaires, plus Maria Lorenzo Martinez qui était une des animatrices du stage. 
