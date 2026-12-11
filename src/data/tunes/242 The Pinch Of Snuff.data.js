@@ -15,10 +15,5 @@ K:Dmixo
 f2df afdf f2df efge|f2df afdf eA (3B^cd efge|
 f2df afdf f2df efge|fa~a2 afdf eA (3B^cd efge||`,
 	theSessionId: 2610,
-	crossReferences: [
-		{
-			theSessionId: 1335,
-			index: 1 //D Munnelly, Bunch Of Green Rushes
-		}
-	]
+	fileDate: "2026-07-15"
 };

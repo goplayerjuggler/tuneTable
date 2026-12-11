@@ -1,5 +1,14 @@
 export default [
-	{ id: "barou_sy", name: "Sylvain Barou", instruments: ["flute", "uPipes"] },
+	{
+		id: "barou_sy",
+		name: "Sylvain Barou",
+		instruments: ["flute", "uPipes"],
+		urls: [
+			"http://www.sylvainbarou.com/",
+			"https://fr.wikipedia.org/wiki/Sylvain_Barou"
+		],
+		c: "fr"
+	},
 	{
 		id: "boyle_ne",
 		name: "Néillidh Boyle",
@@ -30,7 +39,14 @@ export default [
 		instruments: ["fiddle", "bouzouki"]
 	},
 	{ id: "conway_br", name: "Brian Conway", instrument: "fiddle" },
-	{ id: "demarco_to", name: "Tony DeMarco", instrument: "fiddle" },
+	{
+		id: "demarco_to",
+		name: "Tony De Marco",
+		instrument: "fiddle",
+		c: "US",
+		tags: ["sligo", "bluegrass"],
+		url: "https://www.itma.ie/people/tony-demarco"
+	},
 	{
 		id: "dolan_fe",
 		name: "Felix Dolan",
@@ -43,6 +59,12 @@ export default [
 	{ id: "edey_ti", name: "Tim Edey", instrument: "guitar" },
 	{ id: "farr_lu", name: "Lucy Farr", instrument: "fiddle" },
 	{ id: "finn_al", name: "Alec Finn", instrument: "bouzouki" },
+	{
+		id: "fromseier_jo",
+		name: "Jonas Fromseier",
+		c: "dk",
+		instruments: ["banjo", "bouzouki"]
+	},
 	{
 		id: "gavin_fr",
 		qId: 1886411,
@@ -101,7 +123,7 @@ export default [
 	{
 		id: "munnelly_da",
 		name: "David Munnelly",
-		instruments: ["accordion", "piano"]
+		instruments: ["accordion", "melodeon", "piano"]
 	},
 	{
 		id: "nicgabhann_ca",
@@ -162,5 +184,3 @@ https://www.tg4.ie/en/other-brands/gradam-ceoil/previous-winners/special-contrib
 	},
 	{ id: "whelan_ed", name: "Eddie Whelan", instrument: "guitar" }
 ];
-/*
- */

@@ -8,6 +8,7 @@ export default {
 		//en: "diatonic button accordion",
 		//fr: "accordéon diatonique"
 	},
+	melodeon: { en: "melodeon", fr: "mélodéon" },
 	banjo: { qId: 258896, en: "banjo", fr: "banjo" },
 	bodhrán: { qId: 244976, en: "bodhrán", fr: "bodhrán" },
 	bouzouki: { qId: 322675, en: "bouzouki", fr: "bouzouki" },
