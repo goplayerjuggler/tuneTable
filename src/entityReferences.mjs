@@ -17,6 +17,9 @@
 // A `tunes` entry may give its own `name` and `rhythm`; they take precedence over the database's,
 // and are the only ones for a tune that is not in the database: `{ name: "Mo Ghloine", rhythm: "song" }`.
 //
+// A `tunes` entry may give `n`, the number of times the tune is played there (a number, or a
+// fraction as a string: "7/3"), shown as "×n" after its name in the list of the reference's tunes.
+//
 // A `tunes` entry may also have `abcX`: the `X:` header of the item of `tune.abc` that
 // the reference is about. The hydrated reference carries those as `abcX` (strings), and
 // getCombinedReferences (processTuneData.js) merges the ABC's N: and H: comments into it.
@@ -162,11 +165,12 @@ function rhythmSummary(entries) {
  * The tunes of a reference, in order, as seen from the tune at `indices`: "A / B / C (2 jigs; reel)".
  * Every other tune found in the database is a note link (`[B](theSessionId=2)`, resolved
  * by formatNoteLinks); the tune itself, and any tune not in the database, is plain text.
- * A tune is named as the reference names it (`entry.name`), else as the database does.
- * Null for a reference with fewer than two tunes.
+ * A tune is named as the reference names it (`entry.name`), else as the database does,
+ * followed by a subscript "×n" if the entry says how many times it is played (`entry.n`).
+ * Null for a reference with no tunes, or with only one and no `n` for it.
  */
 function tuneListLine(entries, indices) {
-  if (entries.length < 2) return null;
+  if (entries.length < 2 && !entries.some((e) => has(e.n))) return null;
   const labels = entries.map((entry, i) => {
     const name = (
       entry.name ??
@@ -174,9 +178,13 @@ function tuneListLine(entries, indices) {
       entry.title ??
       `#${entry.theSessionId ?? entry.ttId ?? "?"}`
     ).replace(/[[\]]/g, ""); // brackets would break the link syntax
-    return entry.inDatabase && !indices.includes(i)
-      ? `[${name}](${entry.inDatabase.idStr})`
-      : name;
+    const label =
+      entry.inDatabase && !indices.includes(i)
+        ? `[${name}](${entry.inDatabase.idStr})`
+        : name;
+    return has(entry.n)
+      ? `${label}<sub class="tune-n" title="Times played: ${entry.n}">×${entry.n}</sub>`
+      : label;
   });
   const summary = rhythmSummary(entries);
   return labels.join(" / ") + (summary ? ` (${summary})` : "");

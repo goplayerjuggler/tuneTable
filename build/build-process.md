@@ -106,7 +106,7 @@ Every field is optional unless stated. At least one *identifier* must be non-nul
 
 A reference's two lists:
 
-- `tunes` — ordered, in the sequence of the reference. Each entry is an integer (shorthand for `{ theSessionId }`, the most widely used identifier), or has `theSessionId` or `ttId` (links a tune in the data), or just a `title` (not in the data yet); plus optional `name` (how this reference names the tune; see below), `startTime`, `endTime` (audio and video), `notes` and `abcX` (see below).
+- `tunes` — ordered, in the sequence of the reference. Each entry is an integer (shorthand for `{ theSessionId }`, the most widely used identifier), or has `theSessionId` or `ttId` (links a tune in the data), or just a `title` (not in the data yet); plus optional `name` (how this reference names the tune; see below), `startTime`, `endTime` (audio and video), `notes`, `n` and `abcX` (see below).
 - `credits` (of a reference or a release) — each is a bare artist `id` (shorthand for `{ id }`), or has `id` or `qId` (a known artist) or `name` (inline; `null` keeps the slot of an unknown performer), plus `instruments` (keys; or `instrument`, one key), `role` (free text, for non-performers: `author`), `unsure` (`true`: the credit may not apply, to this track or to this instrument) and, to limit the credit to part of what it belongs to, `indexes` (0-based positions in the reference's `tunes`; absent = the whole reference) or, on a release, `trackNumbers` (the `trackNumber`s of the release's references that it applies to; absent = every track) and/or `indexes` (0-based positions in `release.references`, each of which needs a `trackNumber`: they are read as track numbers when loading, so the published credit has `trackNumbers` only). On a release, then, credits say who played on which tracks, which saves repeating them in each reference; `lead` ignores the limits.
 
 ```js
@@ -131,6 +131,8 @@ A reference's two lists:
     { trackNumber: 3, tunes: [{ title: "The Stage" }, { theSessionId: 2716, abcX: 2 }] }
   ] }
 ```
+
+- **`n`** on a `tunes` entry is the number of times the tune is played at that point of the reference: a number (`n: 3`), or a fraction as a string when the whole tune isn't repeated an integer number of times (eg `n: "7/3"`, or  `N:"2 1/3"`: this for example could be a three-part tune whose structure, or parts, are AABBCC, starting with the C part (twice) and then played fully twice – CCAABBCCAABBCC. Or it could be an tune whose parts are ABC that's played CABCABC). It is shown as a subscript `×3` after the tune's name in the reference's tune list, which is then shown even if the reference has only that one tune. A tune played again later in the reference has its own entry, with its own `n`.
 
 - **`abcX`** on a `tunes` entry says that the reference is about one item of that tune's `abc` array: the one whose `X:` header matches (`abcX: 2` for `X:2`; a number or a string). The ABC-derived reference of that setting (from its `F:`, `D:`, `S:`, `N:` and `H:` fields) is then merged into the one built from the reference entity: the entity supplies the album and artists, the ABC's  `D:` and `S:` are ignored, its `N:` and `H:` comments are added to the notes, and if present its `F:` will override the URL. So one reference entity can stand for a track of N tunes, with no need to edit the N tunes. See `getCombinedReferences` in `processTuneData.js`.
 
@@ -172,14 +174,14 @@ Each `tunes` entry found in the data also gets `inDatabase: { idStr, name, rhyth
 | `artists` | credits that apply to that tune (all of them, or those whose `indexes` include any of its positions), as `Name (role, instrument, …)` using the English instrument labels; an `unsure` credit has a `?` after each instrument, or after the name if it has none (`John Smith (bouzouki?)`, `John Smith?`); an unknown performer is shown as `?` if the credit has a role or instruments (`? (piano)`), else skipped. If that gives nothing, the same for the release's credits that apply to the reference's `trackNumber` (all of them if a credit has no `trackNumbers`) |
 | `url` | the reference's first URL, falling back to the release's |
 | `album` | release title and year, then `by` its lead artists, if any (`Title (2025), by A, B`); only when the release is an `album`: any other release is named in the same way at the start of the `notes` |
-| `notes` | the reference's `year`, track number and title, the list of the reference's tunes (when it has several), the tune's time range and the tune entry's `notes` (once per mention), the reference's `notes`, any further URLs |
+| `notes` | the reference's `year`, track number and title, the list of the reference's tunes (when it has several, or gives an `n`), the tune's time range and the tune entry's `notes` (once per mention), the reference's `notes`, any further URLs |
 
-On loading a list, `hydrateReferencesFromEntities` (`src/entityReferences.mjs`, shared by the build and the app) expands each link into a tune-shaped reference: `referenceId`, `tuneList`, `type`, `language`, `abcX` (the `abcX` values, as strings, of the entries at that tune's positions; absent if none), `artists`, `url`, `album`, `notes`. These are the fields `formatReference` renders (`abcX` is not rendered: `processTuneData` uses it to merge the ABC's comments, see above), so tune rows are unchanged. Call it before `processTuneData`.
+On loading a list, `hydrateReferencesFromEntities` (`src/entityReferences.mjs`, shared by the build and the app) expands each link into a tune-shaped reference: `referenceId`, `_tuneList`, `type`, `language`, `abcX` (the `abcX` values, as strings, of the entries at that tune's positions; absent if none), `artists`, `url`, `album`, `notes`. These are the fields `formatReference` renders (`abcX` is not rendered: `processTuneData` uses it to merge the ABC's comments, see above), so tune rows are unchanged. Call it before `processTuneData`.
 
-A reference with several tunes appears on each of them. It is a separate `tuneList` field that formatReference shows above the notes.
+A reference with several tunes appears on each of them. The list of its tunes is a separate `_tuneList` field that `formatReference` shows above the notes.
 
 ```text
-The Stage / [Ag Filleadh Abhaile](theSessionId=1234) / [O'Mahoney's](theSessionId=2716) (reel; 2 hornpipes)
+The Stage / [Ag Filleadh Abhaile](theSessionId=1234)<sub class="tune-n" …>×3</sub> / [O'Mahoney's](theSessionId=2716) (reel; 2 hornpipes)
 ```
 
 - A tune that the reference mentions more than once gets a single merged reference: all its positions in the list are plain text, the credits are those of any of its positions, and the notes carry the time range and notes of each mention.

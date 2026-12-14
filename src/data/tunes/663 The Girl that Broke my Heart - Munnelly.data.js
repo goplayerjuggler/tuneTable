@@ -2,7 +2,7 @@ export default {
 	parts: "AABBCC",
 	tags: "shifted downbeat",
 	abc: `X:1
-T:The Girl Who Broke My Heart
+T:The Girl that Broke my Heart
 R:reel
 C:David Munnelly
 Z:abc-transcription Malcolm Schonfield

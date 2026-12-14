@@ -537,6 +537,13 @@ tbody tr:hover > td {
   font-style: normal;
 }
 
+/* Times a tune is played, after its name in a reference's tune list */
+.tune-n {
+  font-style: normal;
+  line-height: 0; /* don't push the lines apart */
+  margin-left: 0.1em;
+}
+
 /* More / Less toggle */
 .more-btn {
   background: none;

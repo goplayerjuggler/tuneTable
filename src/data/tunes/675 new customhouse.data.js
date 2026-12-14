@@ -6,6 +6,6 @@ R: reel
 M: 4/4
 L: 1/16
 K: Dmix
-A2DE FGAB cAGE CEFG|A2 DE FGAB`,
+A2DE FGAB cAGE CEFG|A2DE FGAB`,
 	theSessionId: 175
 };

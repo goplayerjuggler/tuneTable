@@ -10,7 +10,8 @@ export default [
 			{
 				//foxhunters
 				theSessionId: 511,
-				notes: `Here they start with the C part and then play it all the way through three times before moving on to the next (the Humours of Tulla). So that gives: CDE ABCDE ABCDE ABCDE`
+				notes: `Here they start with the C part and then play it all the way through three times before moving on to the next (the Humours of Tulla). So that gives: CDE ABCDE ABCDE ABCDE`,
+				n: "3 3/5"
 			},
 			{
 				//tulla
@@ -32,7 +33,8 @@ export default [
 			{
 				theSessionId: 1552,
 				notes:
-					"Just after Toss the feathers they come back to Lucy Campbell, playing it twice before moving on. “Let's go back to Lucy!”"
+					"Just after Toss the feathers they come back to Lucy Campbell, playing it twice before moving on. “Let's go back to Lucy!”",
+				n: 2
 			},
 			{
 				//durrow

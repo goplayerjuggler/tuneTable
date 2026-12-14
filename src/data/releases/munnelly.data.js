@@ -19,9 +19,10 @@ export default [
 					{ ttId: 663, n: 2 },
 					{
 						theSessionId: 177,
+						name: "Seán sa Cheo",
 						notes:
 							"I like Munnelly's setting a lot. Here he starts with the third part and then plays the whole thing twice: CCAABBCCAABBCC.",
-						n: "7/3"
+						n: "2 1/3"
 						//todo?: transcribe?
 					}
 				],
@@ -32,16 +33,37 @@ export default [
 				]
 			},
 			{
-				url: "https://munnellymusic.bandcamp.com/track/the-wearied-lad-tommy-mccarthys-jigs",
 				trackNumber: 2,
+				url: "https://munnellymusic.bandcamp.com/track/the-wearied-lad-tommy-mccarthys-jigs",
 				tunes: [14933, 11480],
 				duration: "4:06"
+			},
+			{
+				trackNumber: 5,
+				url: "https://munnellymusic.bandcamp.com/track/eanach-cuain-the-price-of-my-pig-joe-kellys-jigs",
+				tunes: [
+					{ theSessionId: 2576, name: "Eanach Cuain" },
+					{ theSessionId: 2680, name: "The Price of my Pig" },
+					{ theSessionId: 2188, name: "Joe Kelly's" }
+				],
+				duration: "3:22"
 			},
 			{
 				trackNumber: 9,
 				tunes: [585, { theSessionId: 3802, name: "Mary Brennan's" }],
 				duration: "2:14",
 				url: "https://munnellymusic.bandcamp.com/track/the-pride-of-the-flock-mary-brennans-flings"
+			},
+			,
+			{
+				trackNumber: 10,
+				duration: "2:10",
+				url: "https://munnellymusic.bandcamp.com/track/major-morans-larry-mc-donaghs-reels",
+				tunes: [
+					{ theSessionId: 6762, n: 3 },
+					{ theSessionId: 6136, n: 3, name: "Larry Mc Donagh's" }
+				]
+				// Major Moran's / Larry Mc Donagh's. Reels
 			}
 		]
 	},
