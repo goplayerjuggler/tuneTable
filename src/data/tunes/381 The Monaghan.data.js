@@ -1,4 +1,5 @@
 export default {
+	parts: "AABBCCDD",
 	incipit: `X: 1
 T:The Monaghan
 R: jig

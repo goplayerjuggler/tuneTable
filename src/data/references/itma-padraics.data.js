@@ -6,16 +6,18 @@ export default [
 		],
 		itmaId: "tmm-18590-1-280406",
 		tunes: [
-			{ theSessionId: 98 },
+			{ theSessionId: 98, n: 4 },
 			{
 				//foxhunters
 				theSessionId: 511,
 				notes: `Here they start with the C part and then play it all the way through three times before moving on to the next (the Humours of Tulla). So that gives: CDE ABCDE ABCDE ABCDE`,
-				n: "3 3/5"
+				n: "3 3/5",
+				startTime: "2:20"
 			},
 			{
 				//tulla
 				theSessionId: 141,
+				startTime: "~4:42",
 				notes:
 					`Here they start with the B part and then repeat it a few times - I haven’t counted ` + //todo
 					` - and then move on to the Flogging reel. That gives: B AB AB .. AB

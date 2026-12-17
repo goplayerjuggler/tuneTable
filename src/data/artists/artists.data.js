@@ -25,6 +25,13 @@ export default [
 		url: "https://en.wikipedia.org/wiki/Vincent_Broderick_(musician)"
 	},
 	{
+		id: "carney_mi",
+		name: "Michael Carney",
+		b: 1872,
+		d: 1938,
+		instrument: "uPipes"
+	},
+	{
 		id: "cassidy_co",
 		name: "Con Cassidy",
 		b: 1909,

@@ -1,4 +1,5 @@
 export default {
+	parts: "AABBCCDDEE",
 	abc: `X:1
 T:The Lark's March
 T:The Geese In The Bog
@@ -11,17 +12,27 @@ N:Setting entered in thesession by user “Kenny” on 2006-06-16
 N:abc-tools: convert to M:12/8
 N:(tweaked after importing)
 K:Dmajor
-B|:AFE F2 E DED D2 B|AFE F2 E DFA B2 d|
-AFE F2 E DED D2 f|gfe fdB AFA B3:|
-ABd fdB ABA AFG|A2 d fdB AFA B2 d|
-ABd fdB ABA Aef|gfe fdB AFA B3:|
-ABd fdd edd fdB|ABd fdB AFA B2 A|
-ABd fdB ABA Aef|gfe fdB AFA B2 d:|
-DFA dAF DFA BGE|DFA dAF DFA B2 A|
-DFA d2 A ded def|gfe fdB AFA B3:|
-d3 def AFF FED|ded def AFA B2 A|
-d3 def ded def|gfe fdB[1 AFA B2 A:|2 AFA B3||`,
+B|:AFE F2E DED D2B|AFE F2E DFA B2d|
+   AFE F2E DED D2f|gfe fdB AFA B3:|
+ |:ABd fdB ABA AFG|A2d fdB AFA B2d|
+   ABd fdB ABA Aef|gfe fdB AFA B3:|
+ |:ABd fdd edd fdB|ABd fdB AFA B2A|
+   ABd fdB ABA Aef|gfe fdB AFA B2d:|
+ |:DFA dAF DFA BGE|DFA dAF DFA B2A|
+   DFA d2A ded def|gfe fdB AFA B3:|
+ |:d3 def AFF FED|ded def AFA B2A|
+   d3 def ded def|gfe fdB[1 AFA B2A:|2 AFA B3||`,
 	theSessionId: 5867,
 	theSessionSettingId: 5867,
-	fileDate: "2026-06-03"
+	fileDate: "2026-06-03",
+	references: [
+		{
+			tunes: [{ theSessionId: 5867, n: 3 }],
+			url: "https://www.itma.ie/playlists/alan-morrisroe-columbia/?track=1",
+			// n: 3,
+			year: 1929,
+			tags: "78",
+			credits: [{ id: "carney_mi" }]
+		}
+	]
 };

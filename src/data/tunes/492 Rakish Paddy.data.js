@@ -1,6 +1,7 @@
 export default {
 	groups: "su",
 	parts: "AABB",
+	tags: "flexible structure",
 	abc: `X:1
 T:Rakish Paddy
 R:reel
@@ -17,5 +18,8 @@ K:Adorian
   egg2 agg2 f2fe defg|afge defe dcAG FDD2:|
 `,
 	theSessionId: 86,
-	theSessionSettingId: 12601
+	theSessionSettingId: 12601,
+	references: [
+		{ notes: "There are four-part settings out there too! (AABBCCD)" }
+	]
 };

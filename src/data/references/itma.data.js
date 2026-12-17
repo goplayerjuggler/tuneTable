@@ -22,25 +22,23 @@ export default [
 		duration: "4:20",
 		tunes: [
 			//James Bryne's slip jig ; Port na síoga [The fairy jig], slip jig ; Drops of Brandy, slip jig
-			266,
+
+			{ theSessionId: 266, n: 4 },
 			{
 				theSessionId: 2743,
 				startTime: "1:26",
-				name: "Port na síoga (The fairy jig)"
+				name: "Port na síoga (The fairy jig)",
+				n: 4
 			},
 			{
 				theSessionId: 388,
 				startTime: "2:47",
 				notes: "Played in G",
-				name: "Drops of Brandy"
+				k: "G",
+				n: 4
 			}
 		],
-		credits: [
-			{
-				name: "Dermot McLaughlin",
-				instrument: "fiddle"
-			}
-		],
+		credits: [{ name: "Dermot McLaughlin", instrument: "fiddle" }],
 		year: 2006,
 		notes:
 			"Recorded at the William Kennedy Piping Festival, Armagh. 294-ITMA-DVCAM"

@@ -1,4 +1,5 @@
 export default {
+	parts: "AABB",
 	abc: `X:1
 T:Health To The Ladies
 R:jig
@@ -11,7 +12,7 @@ N:*abc-tools: convert to M:12/8*
 K:Amajor
 |:f|ecA BAF AFE EFA|Bdc BAB cBB B2f|
 ecA BAF AFE EFA|Bdc BAB cAA A2:|
-A|cee dff cee ecA|cee dff ecA B2A|
+|:A|cee dff cee ecA|cee dff ecA B2A|
 cee dff cee ecA|Bdc BAB cAA A2:|`,
 	theSessionId: 327
 };
