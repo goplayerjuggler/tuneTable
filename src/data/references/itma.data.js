@@ -42,5 +42,28 @@ export default [
 		year: 2006,
 		notes:
 			"Recorded at the William Kennedy Piping Festival, Armagh. 294-ITMA-DVCAM"
+	},
+	{
+		//Rakish Paddy; The wheels of the world
+		credits: ["morrison_ja", { id: "u", instrument: "piano" }],
+		url: "https://www.itma.ie/playlists/sligo-fiddle-masters/?track=17",
+		tunes: [{ theSessionId: 86 }, 1010]
+	},
+	{
+		credits: ["harrington_ka", { name: "Moya Acheson (piano)" }],
+		duration: "2:56",
+		year: 1938,
+		url: "https://www.itma.ie/blog/lesser-known-musicians-of-the-78-rpm-era/?track=8",
+		//Farrell Gara; The scholar
+		tunes: [
+			{ theSessionId: 234, name: "Farrell Gara", n: 3 },
+			{
+				theSessionId: 94,
+				n: "2 1/2",
+				startTime: "~1:34",
+				notes: "AABB AABB AA"
+			}
+		],
+		tags: "78"
 	}
 ];

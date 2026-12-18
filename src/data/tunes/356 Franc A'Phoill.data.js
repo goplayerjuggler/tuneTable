@@ -1,4 +1,5 @@
 export default {
+	parts: "AABBCCDD",
 	aka: "King Of The Pipers",
 	incipit: `X: 1
 T: Franc A'Phoill

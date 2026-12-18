@@ -81,6 +81,12 @@ export default [
 		instruments: ["fiddle", "whistle", "flute", "viola"]
 	},
 	{ id: "harper_br", name: "Bríd Harper", instrument: "fiddle" },
+	{
+		id: "harrington_ka",
+		name: "Kathleen Harrington", //Mrs Kathleen Harrington née Gardiner
+		b: 1897,
+		d: 1984
+	},
 	{ id: "hill_no", name: "Noel Hill", instrument: "concertina" },
 	{
 		id: "macgabhann_an",
@@ -126,17 +132,28 @@ export default [
 		instrument: "fiddle"
 	},
 	{ id: "molloy_ma", name: "Matt Molloy", instrument: "flute" },
-	{ id: "murphy_de", name: "Denis Murphy", instrument: "fiddle" },
+	{ id: "morrison_ja", name: "James Morrison", instrument: "fiddle" },
 	{
 		id: "munnelly_da",
 		name: "David Munnelly",
 		instruments: ["accordion", "melodeon", "piano"]
 	},
+	{ id: "murphy_de", name: "Denis Murphy", instrument: "fiddle" },
+	{ id: "murray_ji", name: "Jim Murray", instrument: "guitar" },
 	{
 		id: "nicgabhann_ca",
 		name: "Caitlín Nic Gabhann",
 		instruments: ["concertina", "dance"],
 		url: "https://www.caitlin.ie"
+	},
+	{
+		// id: "obeaglaoich_se",
+		// name: "Séamus Ó Beaglaoich",
+		name: "Seamus Begley",
+		id: "begley_se",
+		b: 1949,
+		d: 2023,
+		instrument: "accordion"
 	},
 	{
 		id: "oconnor_mi",
@@ -188,6 +205,10 @@ https://www.tg4.ie/en/other-brands/gradam-ceoil/previous-winners/special-contrib
 		instrument: "fiddle",
 		b: 1908,
 		d: 1975
+	},
+	{
+		id: "u",
+		name: "?" //unidentified
 	},
 	{ id: "whelan_ed", name: "Eddie Whelan", instrument: "guitar" }
 ];

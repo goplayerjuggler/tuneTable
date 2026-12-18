@@ -25,6 +25,6 @@ M:9/8
 L:1/8
 K:G
 V:1
-|:d3 BAG ABA  | G2E c2B ABc |`,
+d3 BAG ABA | G2E c2B ABc |`,
 	ttId: 682
 };
