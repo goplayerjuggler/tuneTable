@@ -26,14 +26,13 @@ P:Variations/embellishments
 "_v6"A/B/AGA||"_v7"Bged||"_v8"G/G/G||"_v9"BeeB||||"_v10"efgf||"_v11"eage||`,
 		`X: 2
 T: Maud Millar
-T:as played by Frankie Gavin
 R: reel
 S: Frankie Gavin, fiddle; Brian McGrath, piano
 D: Fierce Traditional
 Z:abc-transcription Malcolm Schonfield%2026-10-01 - 06
 Z:abc-copyright CC BY-NC-SA 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/)
-N:An incomplete transcription.
-H:I think he's playing on a fiddle that's tuned a semitone sharper than the standard tuning. 
+N:A rough transcription.
+H:I think F. Gavin is playing on a fiddle that's tuned a semitone sharper than the standard tuning. 
 H: For this transcription, rather than having it “as it sounds”, I've chosen to share it “as it would be played on a standard fiddle”. (It's easy enough to go from one to the other; it makes little difference…)
 M:4/4
 L:1/16

@@ -167,10 +167,15 @@ function rhythmSummary(entries) {
  * by formatNoteLinks); the tune itself, and any tune not in the database, is plain text.
  * A tune is named as the reference names it (`entry.name`), else as the database does,
  * followed by a subscript "×n" if the entry says how many times it is played (`entry.n`).
- * Null for a reference with no tunes, or with only one and no `n` for it.
+ * Null for a reference with no tunes, or with only one that has no `n` and that
+ * the reference doesn't name differently from the database.
  */
 function tuneListLine(entries, indices) {
-  if (entries.length < 2 && !entries.some((e) => has(e.n))) return null;
+  const renamed = indices.some(
+    (i) => entries[i].name && entries[i].name !== entries[i].inDatabase?.name
+  );
+  if (entries.length < 2 && !renamed && !entries.some((e) => has(e.n)))
+    return null;
   const labels = entries.map((entry, i) => {
     const name = (
       entry.name ??

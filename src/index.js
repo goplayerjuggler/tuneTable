@@ -13,7 +13,11 @@ import {
 } from "@goplayerjuggler/abc-tools";
 
 import manifest from "./generated/tune-lists-manifest.json";
-import { processTuneData, reprocessTune } from "./processTuneData.js";
+import {
+	processTuneData,
+	reprocessTune,
+	stripDerivedAka
+} from "./processTuneData.js";
 // import theSessionImport from "./thesession-import.js";
 import AbcJs from "abcjs";
 import AbcModal from "./modules/modals/AbcModal.js";
@@ -638,21 +642,15 @@ function prepareTunesForExport(tunes, { keepGenerated = false } = {}) {
 	// deep copy so the original data is never mutated.
 	const tunesCopy = JSON.parse(JSON.stringify(tunes));
 	tunesCopy.forEach((tune) => {
-		[
-			"name",
-			"key",
-			"rhythm",
-			"meter",
-			"composer",
-			"origin",
-			"titles",
-			"incipit"
-		].forEach((prop) => {
-			if (tune[`${prop}IsFromAbc`]) {
-				delete tune[prop];
-				delete tune[`${prop}IsFromAbc`];
+		["name", "key", "rhythm", "meter", "composer", "origin", "incipit"].forEach(
+			(prop) => {
+				if (tune[`${prop}IsFromAbc`]) {
+					delete tune[prop];
+					delete tune[`${prop}IsFromAbc`];
+				}
 			}
-		});
+		);
+		stripDerivedAka(tune);
 		delete tune.selected;
 		delete tune.incipitSvg;
 		delete tune.referencesFromAbc;
@@ -1324,8 +1322,9 @@ function scrollToFirstTune(tunes) {
 }
 
 // -- Tune context menu --------------------------------------------------------
-// Only one menu exists at any time: it is built when a row's actions button is
-// clicked, and removed when it closes, rather than keeping one per row in the DOM.
+// Only one menu exists at any time: it is built when a row's actions button (or
+// AKA link) is clicked, and removed when it closes, rather than keeping one per
+// row in the DOM.
 
 let tuneMenu = null; // { el, trigger } while a menu is open
 
@@ -1422,18 +1421,41 @@ function openTuneMenu(trigger) {
 	tuneMenu = { el: menu, trigger };
 }
 
+/** The popup listing a tune's alternative names; it closes like the actions menu. */
+function openAkaPopup(trigger) {
+	const tune = window.filteredData[trigger.closest("tr").dataset.tuneIndex];
+	const list = document.createElement("ul");
+	list.className = "tune-context-menu aka-popup";
+	list.setAttribute("aria-label", "Also known as");
+	list.append(
+		...tune.aka.map((name) => {
+			const item = document.createElement("li");
+			item.textContent = name;
+			return item;
+		})
+	);
+	// let the names be selected and copied without closing the popup
+	list.addEventListener("click", (e) => e.stopPropagation());
+	trigger.after(list);
+	trigger.setAttribute("aria-expanded", "true");
+	tuneMenu = { el: list, trigger };
+}
+
 /**
  * Single delegated click handler for the table body, replacing per-row listeners
- * for the actions button, the tune title and the incipit.
+ * for the actions button, the AKA link, the tune title and the incipit.
  */
 function onTableClick(e) {
-	const trigger = e.target.closest(".tune-menu-trigger");
+	const trigger = e.target.closest(".tune-menu-trigger, .aka-trigger");
 	if (trigger) {
 		// keep the document-level handler from closing the menu being opened
 		e.stopPropagation();
 		const reopen = tuneMenu?.trigger !== trigger;
 		closeTuneMenu();
-		if (reopen) openTuneMenu(trigger);
+		if (reopen)
+			trigger.matches(".aka-trigger")
+				? openAkaPopup(trigger)
+				: openTuneMenu(trigger);
 		return;
 	}
 	const scoreLink = e.target.closest(
@@ -1510,19 +1532,20 @@ function renderTable() {
 
 		// ── Tune name ─────────────────────────────────────────────────
 		const hasAbc = !!tune.abc;
-		const aka = tune.aka ? tune.aka.join(", ") : "",
-			tooltip =
-				aka || tune.titles
-					? ` title="${tune.titles ? tune.titles.join(", ") + (aka && tune.titles ? "; " : "") : ""}${aka ? `AKA: ${aka}` : ""}"`
-					: "";
+		const akaHtml = tune.aka?.length
+			? '<sup class="aka"><button type="button" class="aka-trigger" title="Also known as…" aria-haspopup="true" aria-expanded="false">AKA</button></sup>'
+			: "";
 		const settingsLabel =
 			Array.isArray(tune.abc) && tune.abc.length > 1
 				? ` <span class="tune-settings-count">(${tune.abc.length} settings)</span>`
 				: "";
 
-		const nameHtml = hasAbc
-			? `<a href="#" class="tune-name has-abc" data-tune-index="${index}"${tooltip}>${tune.name}</a>${settingsLabel}`
-			: `<span class="tune-name" data-tune-index="${index}"${tooltip}>${tune.name}</span>`;
+		const nameHtml =
+			(hasAbc
+				? `<a href="#" class="tune-name has-abc" data-tune-index="${index}">${tune.name}</a>`
+				: `<span class="tune-name" data-tune-index="${index}">${tune.name}</span>`) +
+			akaHtml +
+			(hasAbc ? settingsLabel : "");
 
 		const metadata = getTuneMetadata(tune)
 			.map(({ type, value }) => {
@@ -1626,11 +1649,8 @@ function applyFilters() {
 		// Search in tune name
 		if (tune.name?.toLowerCase().includes(searchTerm)) return true;
 
-		// Search in aka and titles (alternate names)
-		if (
-			tune.aka?.some((t) => t.toLowerCase().includes(searchTerm)) ||
-			tune.titles?.some((t) => t.toLowerCase().includes(searchTerm))
-		)
+		// Search in aka (alternate names, including the ABC's extra titles)
+		if (tune.aka?.some((t) => t.toLowerCase().includes(searchTerm)))
 			return true;
 
 		// Search in metadata (rhythm, parts, key, composer, origin, tags, structure)

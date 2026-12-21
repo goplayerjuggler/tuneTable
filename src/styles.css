@@ -415,6 +415,35 @@ tbody tr:hover > td {
   color: var(--text-link-hover);
 }
 
+.aka {
+  position: relative; /* anchors .aka-popup */
+  margin-left: 2px;
+  font-size: 10px;
+}
+
+.aka-trigger {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--text-link);
+  cursor: pointer;
+}
+
+.tune-context-menu.aka-popup {
+  left: 0;
+  right: auto;
+  width: max-content;
+  max-width: 260px;
+  margin: 0;
+  padding: 8px 12px;
+  list-style: none;
+  font-size: 14px;
+  font-weight: normal;
+  line-height: 1.6;
+  text-align: left;
+}
+
 .tune-settings-count {
   font-size: 0.85em;
   font-weight: normal;
@@ -719,6 +748,26 @@ tr:hover .tune-menu-trigger,
    ============================================ */
 .abc-meta-fields {
   margin-top: 10px;
+}
+
+.abc-metadata {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  margin: 10px 0 0;
+}
+
+.abc-metadata > div {
+  display: flex;
+  gap: 6px;
+}
+
+.abc-metadata dt {
+  color: var(--text-tertiary);
+}
+
+.abc-metadata dd {
+  margin: 0;
 }
 
 /* References are shown larger here than elsewhere in the app (e.g. the main

@@ -7,9 +7,8 @@ O:Canada; Québec.
 R:reel
 L:1/16
 M:4/4
-N:This setting is a few tweaks of a 
-N: [setting on thesession.org](https://thesession.org/tunes/17379#setting33333).
-N:(Setting entered in thesession by user “Siúlóir” on 2018-10-14)
+H:This setting is tweaked version of a [setting on thesession.org](https://thesession.org/tunes/17379#setting33333).
+H:(Setting entered in thesession by user “Siúlóir” on 2018-10-14)
 K:Dmajor
 A2G2 S|:F3d dcde d2A2 F2A2|G3d dcde d2B2 G2B2|
 A3e edef e2c2 B2A2 |1 dFAd fedc B2A2 {B}A2G2:|2 [M:3/4]d2AA BAFA d2ed||

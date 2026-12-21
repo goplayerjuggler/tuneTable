@@ -85,14 +85,12 @@ function updateFromMetadata(
 		// 	processed.rhythm = metaData.rhythm;
 		// 	if (setIsFromAbc) processed.rhythmIsFromAbc = true;
 		// }
-		["key", "rhythm", "meter", "composer", "origin", "titles"].forEach(
-			(prop) => {
-				if (!processed[prop] && metaData[prop]) {
-					processed[prop] = metaData[prop];
-					if (setIsFromAbc) processed[prop + "IsFromAbc"] = true;
-				}
+		["key", "rhythm", "meter", "composer", "origin"].forEach((prop) => {
+			if (!processed[prop] && metaData[prop]) {
+				processed[prop] = metaData[prop];
+				if (setIsFromAbc) processed[prop + "IsFromAbc"] = true;
 			}
-		);
+		});
 	}
 
 	if (!processed.references) {
@@ -125,14 +123,57 @@ function updateFromMetadata(
 	}
 }
 
+/** Comparison key for tune names: ignores case, apostrophe style and a leading or trailing "The". */
+const nameKey = (name) =>
+	(name ?? "")
+		.toLowerCase()
+		.replace(/’/g, "'")
+		.replace(/^the |, the$/g, "")
+		.trim();
+
+/**
+ * Removes from `tune.aka` the names that were derived from the ABC's T: headers
+ * (listed in `akaFromAbc`), leaving the hand-entered ones. Mutates and returns `tune`.
+ */
+function stripDerivedAka(tune) {
+	if (tune.akaFromAbc) {
+		const aka = [tune.aka]
+			.flat()
+			.filter((name) => name && !tune.akaFromAbc.includes(name));
+		if (aka.length) tune.aka = aka;
+		else delete tune.aka;
+		delete tune.akaFromAbc;
+	}
+	return tune;
+}
+
+/** Appends to `tune.aka` the ABC titles that are neither the tune's name nor already listed. */
+function addAkaFromAbc(tune, titles) {
+	const aka = [tune.aka ?? []].flat();
+	const seen = new Set([tune.name, ...aka].map(nameKey));
+	const added = titles.filter((title) => {
+		const key = nameKey(title);
+		if (!key || seen.has(key)) return false;
+		seen.add(key);
+		return true;
+	});
+	if (aka.length || added.length) tune.aka = [...aka, ...added];
+	if (added.length) tune.akaFromAbc = added;
+}
+
 function processTuneData(tune) {
-	const processed = { referencesFromAbc: [], ...tune };
+	const processed = stripDerivedAka({ referencesFromAbc: [], ...tune });
+	const abcTitles = [];
+	const readHeaders = (abc) => {
+		const meta = getHeaders(abc);
+		if (meta.title) abcTitles.push(meta.title, ...(meta.titles ?? []));
+		return meta;
+	};
 	try {
 		if (!processed.scores) processed.scores = [];
-		if (typeof tune.aka === "string") processed.aka = [tune.aka];
 		if (typeof tune.badges === "string") processed.badges = [tune.badges];
 		if (tune.incipit && !processed.abc) {
-			const abcMeta = getHeaders(tune.incipit);
+			const abcMeta = readHeaders(tune.incipit);
 			updateFromMetadata(abcMeta, processed, false);
 			processed.incipit =
 				//  getFirstBars(tune.incipit, 4, true, false, {
@@ -151,7 +192,7 @@ function processTuneData(tune) {
 				: [processed.abc];
 
 			abcArray.forEach((abcString, index) => {
-				const abcMeta = getHeaders(abcString);
+				const abcMeta = readHeaders(abcString);
 				const [abcX] = abcXs(abcString);
 
 				if (index === 0)
@@ -187,6 +228,7 @@ function processTuneData(tune) {
 			processed.key = normaliseKey(getKey(tune.incipit)).join(" ");
 		}
 		if (!processed.name) processed.name = "Untitled";
+		addAkaFromAbc(processed, abcTitles);
 		if (!processed.key) processed.key = "";
 		if (!processed.rhythm) processed.rhythm = "";
 		else processed.rhythm = processed.rhythm.toLowerCase();
@@ -205,7 +247,7 @@ function reprocessTune(tune, options = {}) {
 	const { removeContour = true } = options;
 
 	// Reprocess tune data (`referencesFromEntities` is build-derived, so it is kept)
-	let reprocessed = Object.assign({}, tune);
+	let reprocessed = stripDerivedAka(Object.assign({}, tune));
 	delete reprocessed.name;
 	delete reprocessed.nameIsFromAbc;
 	delete reprocessed.key;
@@ -254,6 +296,7 @@ export {
 	processTuneData,
 	swingTransformRhythms as applySwingTransform,
 	reprocessTune,
+	stripDerivedAka,
 	getIncipitWithSelector,
 	getCombinedReferences
 };

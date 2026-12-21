@@ -26,9 +26,9 @@ P:B
 		`X:1
 C:Malcolm Schonfield
 R:Jig
-T:Reevy's Jig - another setting
+T:Reevy's Jig
 Z: abc-copyright CC BY-NC-SA 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/)
-H: Along the same lines as the previous one, but this time in a major scale with some other ideas. I originally published this on my old website [here](http://malcolm.schonfield.free.fr/zik.php?tune=reevy_major).
+H: Another setting along the same lines as the previous one, but this time in a major scale with some other ideas. I originally published this on my old website [here](http://malcolm.schonfield.free.fr/zik.php?tune=reevy_major).
 M:12/8
 L:1/8
 K:G 

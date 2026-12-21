@@ -3,6 +3,7 @@ import {
 	canHalveBarLength,
 	convertStandardTune,
 	convertToStandardTune,
+	getHeaders,
 	stripHeaders
 } from "@goplayerjuggler/abc-tools";
 import Modal from "./Modal.js";
@@ -33,6 +34,7 @@ import { findAbcIndicesByX, formatReference, getAbcX } from "../../utils.js";
  * - Transpose up/down by semitones (solo only)
  * - Double or halve bar length (solo only)
  * - Navigate between multiple tune settings (solo only)
+ * - Show the metadata of the displayed setting (key, source, composer…) (solo only)
  * - Dirty-state detection with Save button (solo only)
  * - Share link to the current setting, via the `abcX` URL parameter (solo only,
  *   settings after the first)
@@ -737,8 +739,50 @@ export default class AbcModal extends Modal {
 	}
 
 	/**
-	 * Rebuilds the notes/references block beneath the score for the current
-	 * setting (solo mode only). Always clears the container first, so this is
+	 * The details of the displayed setting, as a definition list (null if there are
+	 * none). Key, meter and source are the setting's own; for rhythm, composer and
+	 * origin, a value entered in the tune's data takes precedence over the ABC's.
+	 */
+	_metadataList() {
+		const { tune } = this;
+		const abc = getHeaders(this.currentTransposedAbc);
+		// const pick = (prop) =>
+		// 	(!tune[`${prop}IsFromAbc`] && tune[prop]) || abc[prop] || tune[prop];
+		const list = (value) => [value ?? []].flat().join(", ");
+
+		const rows = [
+			["AKA", list(tune.aka)],
+			// ["Rhythm", pick("rhythm")],
+			["Key", abc.key],
+			// ["Meter", abc.meter],
+			["Parts", tune.parts],
+			["Structure", tune.structure],
+			// ["Composer", pick("composer")],
+			//["Origin", pick("origin")],
+			["Source", abc.source],
+			["Recording", abc.recording],
+			["Tags", list(tune.tags)]
+			//leave out Rhythm, Meter, Composer, and Origin as they're already nicely rendered by abcjs
+		].filter(([, value]) => value);
+		if (!rows.length) return null;
+
+		const dl = document.createElement("dl");
+		dl.className = "abc-metadata";
+		for (const [label, value] of rows) {
+			const item = document.createElement("div");
+			const dt = document.createElement("dt");
+			const dd = document.createElement("dd");
+			dt.textContent = label + ":";
+			dd.textContent = value;
+			item.append(dt, dd);
+			dl.appendChild(item);
+		}
+		return dl;
+	}
+
+	/**
+	 * Rebuilds the metadata and notes/references blocks beneath the score for the
+	 * current setting (solo mode only). Always clears the container first, so this is
 	 * safe to call repeatedly (e.g. on every setting change) without
 	 * accumulating duplicate content. Deliberately independent of pagination —
 	 * references stay visible under the score on every page, not just the last.
@@ -746,6 +790,9 @@ export default class AbcModal extends Modal {
 	_updateReferences() {
 		this.elements.references.innerHTML = "";
 		if (this.isSetMode || !this.tune) return;
+
+		const metadata = this._metadataList();
+		if (metadata) this.elements.references.appendChild(metadata);
 
 		// Only the reference from the currently-displayed setting is relevant here;
 		const references = getCombinedReferences(this.tune, this.currentAbcIndex);

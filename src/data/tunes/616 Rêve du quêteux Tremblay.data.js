@@ -18,7 +18,7 @@ M:3/2
 gedB cBAc BAGB| AFDF AGGF [1G4 :| [2!D.C.!G2 |]`,
 		`X:1
 T:Beggar Tremblay's Dream
-T:Rêve du quêteux Tremblay (1) (Le)
+T:Le Rêve du quêteux Tremblay
 B:Laurie Hard & Greg Sandell "Danse ce Soir!" p.44 #10
 R:reel
 N:Score from [tunearch.org](https://tunearch.org/wiki/R%C3%AAve_du_qu%C3%AAteux_Tremblay_(1)_(Le))
@@ -34,5 +34,6 @@ cB"A"|:"F"AF~F2 EFGA | "Gm"{A}B3c BABd |"F/A"c3d cBAc |
 "F"fdcA "Bb"~B2GB "F"A2FA |[1 "C7"GECE GF[AF]F "F"[A3F3]e :|[2 "C7"GECE GF[AF]F "F"[A2F2]cB |]`
 	],
 	theSessionId: 19191,
-	theSessionSettingId: 37751
+	theSessionSettingId: 37751,
+	fileDate: "2026-09-25"
 };
