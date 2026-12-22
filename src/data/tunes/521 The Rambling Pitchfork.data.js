@@ -18,14 +18,26 @@ FAF AFF dFF AFD|GFG BAB AFD D2:|
 	],
 	theSessionId: 89,
 	theSessionSettingId: 12627,
+	fileDate: "2026-04-17",
 	parts: "AABB",
-	crossReferences: [{ ttId: 73 }, { ttId: 512 }],
 	references: [
 		{
-			url: "https://www.youtube.com/watch?v=mNor5_sxSL4",
-			notes: `The rambling pitchfork; The bride's favourite. New York, 1986 – see [itma.ie](https://www.itma.ie/playlists/terry-rafferty-collection/?video=9)
+			type: "video",
+			year: 1986,
+			urls: [
+				"https://www.youtube.com/watch?v=mNor5_sxSL4",
+				"https://www.itma.ie/playlists/terry-rafferty-collection/?video=9"
+			],
+			notes: `New York.
 I love the c natural in the A part here (F3 AFF =cFF AFD) – not something that you hear a lot of these days.`,
-			artists: "Deirdre Connolly, flute; Matty Connolly, uilleann pipes"
+			tunes: [
+				89,
+				{ name: "The bride's favourite", rhythm: "jig", theSessionId: 3746 }
+			],
+			credits: [
+				{ name: "Deirdre Connolly", instrument: "flute" },
+				{ name: "Matty Connolly", instrument: "uPipes" }
+			]
 		}
 	]
 };

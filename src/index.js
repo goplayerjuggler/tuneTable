@@ -635,7 +635,7 @@ async function emptyTunes() {
 
 /**
  * A copy of `tunes` without derived properties.
- * `keepGenerated`: keep the generated `_tuneList` of references from entities. It is not
+ * `keepGenerated`: keep the generated `_tuneList` and `_tunes` of references from entities. They are not
  * wanted in exported tune data, but a saved slot has no entities to generate it from again.
  */
 function prepareTunesForExport(tunes, { keepGenerated = false } = {}) {
@@ -666,7 +666,10 @@ function prepareTunesForExport(tunes, { keepGenerated = false } = {}) {
 		(tune.references ?? []).forEach((ref) => delete ref._crId);
 		(tune.referencesFromEntities ?? []).forEach((ref) => {
 			delete ref._crId;
-			if (!keepGenerated) delete ref._tuneList;
+			if (!keepGenerated) {
+				delete ref._tuneList;
+				delete ref._tunes;
+			}
 		});
 
 		if (tune.scores?.length === 0) delete tune.scores;
@@ -1299,6 +1302,20 @@ function populateFilters() {
 	document.getElementById("modeFilter").innerHTML =
 		'<option value="">All modes</option>' +
 		modes.map((m) => toOption(m, modeCounts)).join("");
+
+	// Tunes with at least one reference of each type
+	const typeCounts = new Map();
+	window.tunesData.forEach((tune) => {
+		new Set(tune.combinedReferences.map((ref) => ref.type)).forEach((type) =>
+			typeCounts.set(type, (typeCounts.get(type) ?? 0) + 1)
+		);
+	});
+	document.getElementById("typeFilter").innerHTML =
+		'<option value="">All references</option>' +
+		["audio", "video"]
+			.filter((type) => typeCounts.has(type))
+			.map((type) => toOption(type, typeCounts))
+			.join("");
 }
 
 function openAbcModal(tune, abcX) {
@@ -1613,6 +1630,7 @@ function applyFilters() {
 	const rhythmFilter = document.getElementById("rhythmFilter").value;
 	const tonicFilter = document.getElementById("tonicFilter").value;
 	const modeFilter = document.getElementById("modeFilter").value;
+	const typeFilter = document.getElementById("typeFilter").value;
 
 	// Extracted to avoid repeating the same checks in every search branch.
 	// Tonic and mode are matched against the normalised key string split on first space.
@@ -1625,6 +1643,11 @@ function applyFilters() {
 			if (tonicFilter !== "" && tonic !== tonicFilter) return false;
 			if (modeFilter !== "" && mode !== modeFilter) return false;
 		}
+		if (
+			typeFilter !== "" &&
+			!tune.combinedReferences.some((ref) => ref.type === typeFilter)
+		)
+			return false;
 		return true;
 	};
 
@@ -1896,6 +1919,9 @@ document.addEventListener("DOMContentLoaded", async function () {
 		.addEventListener("change", applyFilters);
 	document
 		.getElementById("modeFilter")
+		.addEventListener("change", applyFilters);
+	document
+		.getElementById("typeFilter")
 		.addEventListener("change", applyFilters);
 
 	document.querySelectorAll("th.sortable").forEach((th) => {

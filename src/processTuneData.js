@@ -19,8 +19,8 @@ const swingTransform3_4_rhythms =
  * A tune's references as one ordered list, the order that cross-reference
  * `index` values (see cross-references.md) refer to:
  *   1. `referencesFromAbc`        — derived from the tune's ABC by processTuneData
- *   2. `references`               — entered by hand (an entry with `credits` is a
- *                                   reference entity: the build moves it to part 3)
+ *   2. `references`               — entered by hand (a reference entity written
+ *                                   here, eg one with `credits`, is moved to part 3 by the build)
  *   3. `referencesFromEntities`   — linked at build time to the reference entities
  *                                   that mention the tune (`{ referenceId, indices }`),
  *                                   and expanded into the shape formatReference
@@ -32,7 +32,7 @@ const swingTransform3_4_rhythms =
  * A reference entity may point to one setting of the tune, by the `X:` header of an
  * item of `tune.abc` (`abcX`). The ABC-derived reference of that setting is then
  * merged into the entity's: the entity supplies the album and artists (the ABC's
- * D: and S: are ignored), and the ABC's N: and H: comments are added to its notes. The ABC's F:, if present, will override the reference's url.
+ * D: and S: are ignored), and the ABC's N: and H: comments are added to its notes. The ABC's F:, if present, is added to the reference's links (without duplicates).
  * The merged reference is part 3, and the ABC-derived one leaves part 1.
  * Nothing is mutated: the merge is redone on each call, so it survives reprocessTune.
  *
@@ -49,18 +49,23 @@ function getCombinedReferences(tune, abcIndex) {
 			ref.abcX?.includes(abcRef._abcX)
 		);
 		abcRefs.forEach((abcRef) => merged.add(abcRef));
-		const urls = abcRefs[0]?.urls ?? ref.urls;
-		return abcRefs.length
-			? {
-					...ref,
-					...{
-						notes: [ref.notes, ...abcRefs.map((abcRef) => abcRef._abcNotes)]
-							.filter(Boolean)
-							.join("\n")
-					},
-					...(urls && { urls })
-				}
-			: ref;
+		if (!abcRefs.length) return ref;
+		// The reference's own links come first, then any others from the ABC's F: headers.
+		const [url, ...moreUrls] = new Set(
+			[
+				ref.url,
+				...(ref.moreUrls ?? []),
+				...abcRefs.map((abcRef) => abcRef.url)
+			].filter(Boolean)
+		);
+		return {
+			...ref,
+			notes: [ref.notes, ...abcRefs.map((abcRef) => abcRef._abcNotes)]
+				.filter(Boolean)
+				.join("\n"),
+			url,
+			moreUrls
+		};
 	});
 	return fromAbc
 		.filter((abcRef) => !merged.has(abcRef))

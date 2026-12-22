@@ -6,7 +6,7 @@ R: reel
 M: 4/4
 L: 1/16
 K: Gmaj
-B2dB cAFA G2BG DGBG |`,
+BcdB cAFA G2BG DGBG | BcdB cAFA`,
 	theSessionId: 472,
 	references: [
 		{

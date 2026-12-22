@@ -11,10 +11,10 @@ R: Morris dance
 M: 4/4
 L: 1/8
 K: Dmaj
-|:"D" DE "D" FD "G"GA "G"B2|"A"EF "A"GA/G/ "D"FG "D"A2|
-"D"AD"D" FA "D"de "D"f2|"A" f/g/e "A"Bc "D"d2 "D"d2:|
-|:"D"de "D"fd "A"cd "A"e2|"G"Bc "G"de/d/ "A"cB "A"AB/c/|
-"D"dD "D"D2 "G"FG "D"A2|"G"B/c/d "A"c/d/e "D"d2 "D"d2:|
+|:"D" DE  FD "G"GA B2|"A"EF GA/G/ "D"FG A2|
+"D"AD FA de f2|"A" f/g/e Bc "D"d2 d2:|
+|:"D"de fd "A"cd e2|"G"Bc de/d/ "A"cB AB/c/|
+"D"dD D2 "G"FG "D"A2|"G"B/c/d "A"c/d/e "D"d2 d2:|
 
 
 `,

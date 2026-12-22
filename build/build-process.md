@@ -102,12 +102,12 @@ Every field is optional unless stated. At least one *identifier* must be non-nul
 | artist | `id` (local), `qId` (Wikidata QID, integer), `theSessionComposerId` | `name`, `instruments` (keys, first = main instrument; or `instrument`, one key), `notes`, `urls` (or `url`, one string) |
 | release | `id` (local; made from `title` and `year` if no identifier is given), `mbId`, `discogsId`, `theSessionRecordingId` | `type` (default `album`), `title`, `year`, `notes`, `urls` (or `url`), `credits`, `lead`, `references` |
 | reference | `id` (local); or a release identifier (`releaseId`, `mbId`, `discogsId`, `theSessionRecordingId`) + `trackNumber`; or, failing both, `urls[0]` | `type` (default `audio` if it has a release), `language`, `title`, `year`, `duration`, `notes`, `urls` (or `url`, one string), `tunes`, `credits` |
-| instrument | the key | `{ qId, en, fr }` |
+| instrument | the key | `{ qId, en, fr, enPlural }` (`enPlural` only if the guessed plural of `en` is wrong) |
 
 A reference's two lists:
 
 - `tunes` — ordered, in the sequence of the reference. Each entry is an integer (shorthand for `{ theSessionId }`, the most widely used identifier), or has `theSessionId` or `ttId` (links a tune in the data), or just a `title` (not in the data yet); plus optional `name` (how this reference names the tune; see below), `startTime`, `endTime` (audio and video), `notes`, `n` and `abcX` (see below).
-- `credits` (of a reference or a release) — each is a bare artist `id` (shorthand for `{ id }`), or has `id` or `qId` (a known artist) or `name` (inline; `null` keeps the slot of an unknown performer), plus `instruments` (keys; or `instrument`, one key), `role` (free text, for non-performers: `author`), `unsure` (`true`: the credit may not apply, to this track or to this instrument) and, to limit the credit to part of what it belongs to, `indexes` (0-based positions in the reference's `tunes`; absent = the whole reference) or, on a release, `trackNumbers` (the `trackNumber`s of the release's references that it applies to; absent = every track) and/or `indexes` (0-based positions in `release.references`, each of which needs a `trackNumber`: they are read as track numbers when loading, so the published credit has `trackNumbers` only). On a release, then, credits say who played on which tracks, which saves repeating them in each reference; `lead` ignores the limits.
+- `credits` (of a reference or a release) — each is a bare artist `id` (shorthand for `{ id }`), or has `id` or `qId` (a known artist) or `name` (inline; `null` keeps the slot of an unknown performer), plus `instruments` (keys; or `instrument`, one key), `role` (free text: `author` for a non-performer, or a line-up, eg `flute duet`), `members` (a band or group: see below), `unsure` (`true`: the credit may not apply, to this track or to this instrument) and, to limit the credit to part of what it belongs to, `indexes` (0-based positions in the reference's `tunes`; absent = the whole reference) or, on a release, `trackNumbers` (the `trackNumber`s of the release's references that it applies to; absent = every track) and/or `indexes` (0-based positions in `release.references`, each of which needs a `trackNumber`: they are read as track numbers when loading, so the published credit has `trackNumbers` only). On a release, then, credits say who played on which tracks, which saves repeating them in each reference; `lead` ignores the limits.
 
 ```js
 { id: "fog-is-lifting-track-3", releaseId: "fog-is-lifting-2025", trackNumber: 3,
@@ -116,7 +116,17 @@ A reference's two lists:
   credits: [{ id: "sylvain-barou", indexes: [1] }, { name: "Libby McCrohan", instruments: ["bouzouki"] }] }
 ```
 
-- A **reference** is anything outside the tune data that points at tunes (0..N) and artists (0..N): an audio or video recording — typically one track of a release — a web page, a book. It has an optional `type` (`audio`, `video`, `web`, `book`) and a `language` (absent means English).
+- **Grouped instruments**: consecutive credits with the same instruments, and no `role`, `unsure` or `members`, are shown together with the plural: `A, B, C (fiddles), D (flute)` is written `A, B, C (fiddles); D (flute)`. The order of the credits is kept, so put those who play the same instrument next to each other. The plural is the instrument's `enPlural`, else guessed from `en`.
+- **`members`** lists who is in a band or group. Each is a credit (an artist `id`, or `{ name }`, `{ id, instrument }`, …; `indexes` and `trackNumbers` have no effect here). If the band has instruments, the members need none; otherwise each member gets its own, as any credit does.
+  ```js
+  credits: [{ name: "Boda Mollkapell", instrument: "fiddle",
+              members: [{ name: "Christina Ljunggren" }, { name: "Jonas Holmén" }] }]
+  // Boda Mollkapell (fiddles): Christina Ljunggren, Jonas Holmén
+  credits: [{ name: "The Gray Brothers", role: "flute duet" }]
+  // The Gray Brothers (flute duet)
+  ```
+
+- A **reference** is anything outside the tune data that points at tunes (0..N) and artists (0..N): an audio or video recording — typically one track of a release — a web page, a book. It has an optional `type` (`audio`, `video`, `web`, `book`) and a `language` (absent means English). A reference with a release is `audio` unless it says otherwise; any other has no default. `audio` (🎧) and `video` (🎬) are marked at the start of the reference's header line, when it has artists or a URL; the others are not marked.
 - A **release** is a published whole that references can belong to: an album, a book. Its `type` is `album` unless it says otherwise (`book`). Its `lead` is the number of its first `credits` that are its *lead* artists, those it comes under: `lead: 2` makes the first two credits the lead artists (absent or `0`: none). Its references can be listed in the release itself, as `references`: an array of reference entities, none of which needs a `releaseId` (or `mbId`, …): it is the release's own identifier. Such a reference is otherwise like any other (`trackNumber`, `urls`, `tunes`, `credits`, its own `id`…), is validated and published with the references of the `references/` folder, and is private if its release is. The published release does not carry the array.
 
 ```js
@@ -134,14 +144,33 @@ A reference's two lists:
 
 - **`n`** on a `tunes` entry is the number of times the tune is played at that point of the reference: a number (`n: 3`), or a fraction as a string when the whole tune isn't repeated an integer number of times (eg `n: "7/3"`, or  `N:"2 1/3"`: this for example could be a three-part tune whose structure, or parts, are AABBCC, starting with the C part (twice) and then played fully twice – CCAABBCCAABBCC. Or it could be an tune whose parts are ABC that's played CABCABC). It is shown as a subscript `×3` after the tune's name in the reference's tune list, which is then shown even if the reference has only that one tune (as it is when the entry's `name` differs from the tune's). A tune played again later in the reference has its own entry, with its own `n`.
 
-- **`abcX`** on a `tunes` entry says that the reference is about one item of that tune's `abc` array: the one whose `X:` header matches (`abcX: 2` for `X:2`; a number or a string). The ABC-derived reference of that setting (from its `F:`, `D:`, `S:`, `N:` and `H:` fields) is then merged into the one built from the reference entity: the entity supplies the album and artists, the ABC's  `D:` and `S:` are ignored, its `N:` and `H:` comments are added to the notes, and if present its `F:` will override the URL. So one reference entity can stand for a track of N tunes, with no need to edit the N tunes. See `getCombinedReferences` in `processTuneData.js`.
+- **`abcX`** on a `tunes` entry says that the reference is about one item of that tune's `abc` array: the one whose `X:` header matches (`abcX: 2` for `X:2`; a number or a string). The ABC-derived reference of that setting (from its `F:`, `D:`, `S:`, `N:` and `H:` fields) is then merged into the one built from the reference entity: the entity supplies the album and artists, the ABC's  `D:` and `S:` are ignored, its `N:` and `H:` comments are added to the notes, and its `F:`, if present, is added to the entity’s links, after them and without duplicates. So one reference entity can stand for a track of N tunes, with no need to edit the N tunes. See `getCombinedReferences` in `processTuneData.js`.
 
-- A reference can also be written in the tune it is about, in the tune's own `references`: an entry that has `credits` is a reference entity, whatever else it has (`url`, `year`, `notes`…). Its `tunes` is the tune itself unless it gives its own; `abcX` (if any) goes onto that entry. The build moves it out of `tune.references` into the entities, so it is validated, published and displayed like any other reference, with its artists resolved. Entries without `credits` are left alone: the older `artists` (a string) and `album` fields stay as free text. A tune with neither `theSessionId` nor `ttId` keeps its references as they are (with a warning). It is private if its tune is. Because the reference's id is its first URL (or its own `id`), the same one cannot be written in two tunes: put it in `references/`, with both tunes in its `tunes`.
+- A reference can also be written in the tune it is about, in the tune's own `references`: an entry is a reference entity if it has `credits`, `singleTune` or `release` (see below), or names a release (`releaseId`, `mbId`, `discogsId` or `theSessionRecordingId`) and has neither of the free-text `artists` and `album` fields – whatever else it has (`url`, `year`, `notes`…). Its `tunes` is the tune itself unless it gives its own; `abcX` (if any) goes onto that entry. The build moves it out of `tune.references` into the entities, so it is validated, published and displayed like any other reference, with its artists resolved. Other entries are left alone: the older `artists` (a string) and `album` fields stay as free text. A tune with neither `theSessionId` nor `ttId` keeps its references as they are (with a warning). It is private if its tune is. Because the reference's id is its first URL (or its own `id`), the same one cannot be written in two tunes: put it in `references/`, with both tunes in its `tunes`.
 
 ```js
 // tunes/211 Come West Along The Road.data.js
 references: [{ url: "https://www.itma.ie/…?track=3", year: 1958, credits: ["mcguire_se"] }]
 ```
+
+Two shorthands exist only for references written in a tune (using them elsewhere is an error):
+
+- **`singleTune`** – details of the tune itself in this reference: any field of a `tunes` entry except the identifiers and `title` (`n`, `name`, `rhythm`, `startTime`, `endTime`, `notes`, `abcX`). It replaces writing a one-entry `tunes` list, so the two can't both be given.
+- **`release`** – a release written in place, with the same fields as in `releases/` (except `references`). It is loaded with the other releases, and the reference names it. Use it for a release that only one tune needs; for two or more, move it to `releases/` and use `releaseId` (writing the same release in two tunes is a duplicate-identifier error). It can't be combined with `releaseId`, `mbId`, etc.
+
+```js
+// an existing release, from releases/
+references: [{ releaseId: "fitb", trackNumber: 3, singleTune: { n: 3 } }]
+
+// a release written in place
+references: [{
+  url: "https://…",
+  singleTune: { n: 3, name: "The Geese In The Bog" },
+  release: { title: "Out In The Night", year: 1991, credits: [{ name: "Fisher Street" }] }
+}]
+```
+
+A reference with no credits of its own shows those of its release.
 
 These *entity references* are not to be confused with a tune's own references (`tune.references`, `referencesFromAbc`, `referencesFromEntities`; see `getCombinedReferences` in `processTuneData.js`).
 
@@ -152,13 +181,13 @@ Entities are not lists of their own: each generated list JSON gets extra section
 - **Shorthands and defaults**, applied on reading (so the published data has only the long forms): a `url` string becomes `urls: [url]` (artists, releases, references), an `instrument` key becomes `instruments: [instrument]` (artists and credits), unless the long form is also given; an integer entry of a reference's `tunes` becomes `{ theSessionId }`; a release is of type `album` by default; a release with no identifier gets an `id` made from its title and year (`The Fog Is Lifting`, 2025 → `the-fog-is-lifting-2025`: lower case, accents removed, other runs of characters as one hyphen), which references may use as their `releaseId`; a reference that has a release is of type `audio` by default.
 - Files flagged `excludeFromBuild` are dropped on reading; `isPrivate` entities are dropped after validation unless `isDevelopment` is true. (A credit for a private artist in a public reference then simply shows no name.)
 - A reference is identified by its `id`, or by a release identifier + `trackNumber`, or — only when it has neither — by its first URL. That makes a web page need no `id`; a book without a URL does.
-- A reference embedded in a tune (an entry of `tune.references` with `credits`) is loaded with the others, and removed from the tune.
+- A reference embedded in a tune (see above) is loaded with the others, and removed from the tune; so is its inline `release`.
 - A reference embedded in a release (`release.references`) is loaded with the others: it takes the release's identifier (`releaseId` for the release's `id`, else `mbId`, `discogsId` or `theSessionRecordingId`), so that it is identified by that + `trackNumber`, or by its own `id`.
-- **Errors** (the build fails, all listed together): an entity with none of its identifiers; the same identifier used twice; a duplicate instrument key; `credits.indexes` outside the reference's `tunes` (on a release: outside its `references`, or at one with no `trackNumber`); a release `lead` outside its `credits` (not an integer from 0 to the number of credits); a release with no identifier and no title to make an `id` from.
+- **Errors** (the build fails, all listed together): an entity with none of its identifiers; the same identifier used twice; a duplicate instrument key; `credits.indexes` outside the reference's `tunes` (on a release: outside its `references`, or at one with no `trackNumber`); a release `lead` outside its `credits` (not an integer from 0 to the number of credits); a release with no identifier and no title to make an `id` from; `singleTune` or `release` outside a tune's reference; in a tune's reference, `singleTune` with `tunes` or with an identifier or `title`, `release` with a release identifier or with its own `references`.
 - **Warnings**: an unknown `type` (of a reference or a release); a `releaseId` matching no release; a credit `id`/`qId` (of a reference or a release) matching no artist; an unknown instrument key; a `tunes` entry with a `theSessionId`/`ttId` that matches no tune. an `abcX` that matches no `X:` header of the tune's `abc`. `tunes` entries with only a title are never warned about. A release credit's `trackNumbers` matching no reference of the release (a track with no tunes needs no reference, so this is only a warning). A release referenced only by `mbId`, `discogsId` or `theSessionRecordingId` needn't have an entry.
 - A reference without an `id` is given one: `<release identifier>#<trackNumber>`, else its first URL.
 - Credits resolve to artists by `id`, then `qId`; a credit with only a `name` is inline.
-- A credit that resolves to an artist, and has neither `role` nor `instruments`, nor the flag `allInstruments`, gets the artist's first instrument (`artist.instruments[0]`). This is done on load, so the published credits carry it too. Give the credit its own `instruments` to override. This applies to the credits of releases as well as of references.
+- A credit (or a `members` entry of a band without instruments) that resolves to an artist, and has neither `role` nor `instruments`, nor the flag `allInstruments`, gets the artist's first instrument (`artist.instruments[0]`). This is done on load, so the published credits carry it too. Give the credit its own `instruments` to override. This applies to the credits of releases as well as of references.
 
 ### Attaching references to tunes (`projectReferences`)
 
@@ -171,10 +200,10 @@ Each `tunes` entry found in the data also gets `inDatabase: { idStr, name, rhyth
 | `referenceId` | the reference's `id` (used to find its entities in the list JSON) |
 | `type` | the reference's `type`, if any |
 | `language` | the reference's `language`, if any (absent means English) |
-| `artists` | credits that apply to that tune (all of them, or those whose `indexes` include any of its positions), as `Name (role, instrument, …)` using the English instrument labels; an `unsure` credit has a `?` after each instrument, or after the name if it has none (`John Smith (bouzouki?)`, `John Smith?`); an unknown performer is shown as `?` if the credit has a role or instruments (`? (piano)`), else skipped. If that gives nothing, the same for the release's credits that apply to the reference's `trackNumber` (all of them if a credit has no `trackNumbers`) |
-| `url` | the reference's first URL, falling back to the release's |
+| `artists` | credits that apply to that tune (all of them, or those whose `indexes` include any of its positions), as `Name (role, instrument, …)` using the English instrument labels, grouped and with `members` as described above; an `unsure` credit has a `?` after each instrument, or after the name if it has none (`John Smith (bouzouki?)`, `John Smith?`); an unknown performer is shown as `?` if the credit has a role or instruments (`? (piano)`), else skipped. If that gives nothing, the same for the release's credits that apply to the reference's `trackNumber` (all of them if a credit has no `trackNumbers`) |
 | `album` | release title and year, then `by` its lead artists, if any (`Title (2025), by A, B`); only when the release is an `album`: any other release is named in the same way at the start of the `notes` |
-| `notes` | the reference's `year`, track number and title, the list of the reference's tunes (when it has several, gives an `n`, or names the tune differently), the tune's time range and the tune entry's `notes` (once per mention), the reference's `notes`, any further URLs |
+| `url`, `moreUrls` | the first of the reference's `urls` (else its release's), and the rest; each is shown as a link to its domain |
+| `notes` | the reference's `year`, track number and title, the list of the reference's tunes (when it has several, gives an `n`, or names the tune differently), the tune's time range and the tune entry's `notes` (once per mention), the reference's `notes` |
 
 On loading a list, `hydrateReferencesFromEntities` (`src/entityReferences.mjs`, shared by the build and the app) expands each link into a tune-shaped reference: `referenceId`, `_tuneList`, `type`, `language`, `abcX` (the `abcX` values, as strings, of the entries at that tune's positions; absent if none), `artists`, `url`, `album`, `notes`. These are the fields `formatReference` renders (`abcX` is not rendered: `processTuneData` uses it to merge the ABC's comments, see above), so tune rows are unchanged. Call it before `processTuneData`.
 

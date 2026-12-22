@@ -310,7 +310,7 @@ export async function buildTuneLists({
 
   // Entities: references link the tunes that they mention (`referencesFromEntities`,
   // as `{ referenceId, indices }`); each list then embeds the related subset (see writeList).
-  // References with `credits` in a tune's own `references` are moved out of the tune and into the entities.
+  // Reference entities in a tune's own `references` are moved out of the tune and into the entities.
   const entities = await loadEntities(DATA_DIR, {
     isDevelopment,
     tunes: tunesFromSourceFiles

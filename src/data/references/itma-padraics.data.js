@@ -18,25 +18,25 @@ export default [
 				//tulla
 				theSessionId: 141,
 				startTime: "~4:42",
-				notes:
-					`Here they start with the B part and then repeat it a few times - I haven’t counted ` + //todo
-					` - and then move on to the Flogging reel. That gives: B AB AB .. AB
-`
+				n: "6 1/2",
+				notes: `Here they start with the B part, then play the whole thing _six_ times before moving on the Flogging.`
 			},
 			{
 				//flogging
 				theSessionId: 195,
 				startTime: "~06:27",
+				n: 4,
 				notes:
 					"(2026-10-12) They have their own distinctive take on the C part that I really like. I haven't heard it played like that anywhere else."
 			},
-			{ theSessionId: 1552, startTime: "7:58 (-06:48)" },
-			{ theSessionId: 113 },
+			{ theSessionId: 1552, startTime: "7:58 (-06:48)", n: 3 },
+			{ theSessionId: 113, startTime: "9:31 (-05:15)", n: 5 },
 			{
 				theSessionId: 1552,
 				notes:
-					"Just after Toss the feathers they come back to Lucy Campbell, playing it twice before moving on. “Let's go back to Lucy!”",
-				n: 2
+					"Just after Toss the feathers they come back to Lucy Campbell, playing it twice before moving on.  “Let's go back to Lucy!”",
+				n: 2,
+				startTime: "10:47 (-4:00)"
 			},
 			{
 				//durrow
@@ -73,18 +73,17 @@ The bag of spuds, reel ; Down the broom, reel ; The bird in the bush, reel ; Kis
 		credits: ["broderick_vi"],
 		duration: "3:33",
 		tunes: [
-			579,
-			514,
-			629,
+			{ theSessionId: 579, n: 1 },
+			{ theSessionId: 514, n: 1 },
+			{ theSessionId: 629, n: 2 },
 			{
 				theSessionId: 676,
 				notes:
 					"A four-part version whose B part is (I think) usually played as the D part.",
-				startTime: "~2:25"
+				startTime: "~2:25",
+				n: 2
 			}
 		],
-		year: "~1958",
-		notes:
-			"The first two reels are played just once each, which is unusual; the other two are played twice."
+		year: "~1958"
 	}
 ];

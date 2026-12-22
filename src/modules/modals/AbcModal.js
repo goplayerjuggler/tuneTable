@@ -9,7 +9,11 @@ import {
 import Modal from "./Modal.js";
 import AbcJs from "abcjs";
 import { getCombinedReferences, reprocessTune } from "../../processTuneData.js";
-import { resolveAbcForEntry, tuneMatchesEntry } from "../setUtils.js";
+import {
+	findTuneByEntry,
+	resolveAbcForEntry,
+	tuneMatchesEntry
+} from "../setUtils.js";
 import { sendToEskinsTool } from "./sendToEskinsTool.js";
 import { findAbcIndicesByX, formatReference, getAbcX } from "../../utils.js";
 /**
@@ -72,7 +76,8 @@ import { findAbcIndicesByX, formatReference, getAbcX } from "../../utils.js";
  * **State variables for context / set mode:**
  * - `setContexts` — array of set contexts found in `window._setLists` that
  *   contain the current tune. Each entry: `{ setListName, setName, tunes }`.
- *   Deduplicates sets by their tunes-array content.
+ *   Deduplicates sets by their tunes-array content. They are followed by one context
+ *   per reference of the tune that covers several tunes (see findReferenceContexts).
  * - `currentContextIndex` — 0 = solo; 1+ = `setContexts[currentContextIndex - 1]`.
  */
 export default class AbcModal extends Modal {
@@ -245,6 +250,43 @@ export default class AbcModal extends Modal {
 	}
 
 	/**
+	 * Contexts, shaped like those of `findSetContexts`, for the tune's references that
+	 * cover several tunes (`_tunes`) and have a score for at least one other tune.
+	 * The scores are shown in the reference's order, each on the setting given by its `abcX`.
+	 * @param {object} tune
+	 * @returns {{ label: string, setListName: string, setName: string, tunes: object[] }[]}
+	 */
+	findReferenceContexts(tune) {
+		return (tune.referencesFromEntities ?? []).flatMap((ref) => {
+			const entries = (ref._tunes ?? []).map((t) => ({ ...t, x: t.abcX }));
+			const scored = entries.filter((entry) =>
+				resolveAbcForEntry(
+					entry,
+					findTuneByEntry(entry, window.tunesData ?? [])
+				)
+			);
+			if (!scored.some((entry) => !tuneMatchesEntry(tune, entry))) return [];
+
+			const names = entries.map(
+				(e) => e.name ?? e.inDatabase?.name ?? e.title ?? "?"
+			);
+			const who = ref.artists ?? ref.album ?? names.join(" / ");
+			const count =
+				scored.length < entries.length
+					? `${scored.length} of ${entries.length} scores`
+					: `${entries.length} tunes`;
+			return [
+				{
+					label: `Reference: ${who.length > 50 ? `${who.slice(0, 49)}…` : who} (${count})`,
+					setListName: names.join(" / "), // shown as the option's tooltip
+					setName: who, // the name passed to ABC Transcription Tools
+					tunes: entries
+				}
+			];
+		});
+	}
+
+	/**
 	 * Switch the display context: 0 = solo tune; 1+ = set at `setContexts[idx - 1]`.
 	 * Resets to rendered view (set mode has no text view) and page 0.
 	 * @param {number} idx
@@ -286,7 +328,7 @@ export default class AbcModal extends Modal {
 		const options = [
 			...(this.tune ? [{ label: "Single tune", idx: 0 }] : []),
 			...this.setContexts.map((ctx, i) => ({
-				label: `Set: ${ctx.setName}`,
+				label: ctx.label ?? `Set: ${ctx.setName}`,
 				idx: i + 1,
 				title: ctx.setListName
 			}))
@@ -539,7 +581,10 @@ export default class AbcModal extends Modal {
 		this.currentViewMode = "rendered";
 		this.currentPage = 0;
 		this.currentContextIndex = 0;
-		this.setContexts = this.findSetContexts(tune);
+		this.setContexts = [
+			...this.findSetContexts(tune),
+			...this.findReferenceContexts(tune)
+		];
 
 		this.open();
 	}

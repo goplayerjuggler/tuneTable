@@ -58,6 +58,9 @@ function formatNoteLinks(text, setUpCrossRefLink = noCrossRefLink) {
 		});
 }
 
+// Reference types marked in a reference's header line; others (web, book, none) are not.
+const REFERENCE_TYPE_ICONS = { audio: "🎧", video: "🎬" };
+
 const formatReference = (ref, acc, setUpCrossRefLink = noCrossRefLink) => {
 	let notesHtml = "";
 	if (ref.notes || ref.album) {
@@ -105,22 +108,36 @@ const formatReference = (ref, acc, setUpCrossRefLink = noCrossRefLink) => {
 			notesHtml = `<div class="notes">${formattedNotes}</div>`;
 		}
 	}
-	const domain = ref.url
-		? ref.url.match(/^(?:https?:\/\/)?(?:www\.)?([^/]+)/)[1]
-		: "";
+	// All the links, each shown as its domain so as not to waste space on the full url.
+	// An entry written by hand may have `urls`; one from an entity has `url` and `moreUrls`.
+	const urls = [
+		...new Set([ref.urls ?? ref.url, ref.moreUrls ?? []].flat().filter(Boolean))
+	];
+	if (urls.some((url) => /\/\/(www\.)?thesession\.org\/tunes\/\d+/.test(url)))
+		acc.hasTheSessionLink = true;
+	const links = urls
+		.map((url) => {
+			const domain = url.match(/^(?:https?:\/\/)?(?:www\.)?([^/]+)/)[1];
+			return `<a href="${url}" target="_blank" rel="noopener noreferrer">${domain}</a>`;
+		})
+		.join(" ");
 	const theSession = ref.theSessionRecordingId
-		? `${ref.url ? " " : ""}<a href="https://thesession.org/recordings/${ref.theSessionRecordingId}" target="_blank" rel="noopener noreferrer">thessession</a>`
+		? `${links ? " " : ""}<a href="https://thesession.org/recordings/${ref.theSessionRecordingId}" target="_blank" rel="noopener noreferrer">thessession</a>`
 		: "";
 	const iti = ref.itirid
-		? `${ref.url || ref.theSessionRecordingId ? " " : ""}<a href="https://www.irishtune.info/album/${ref.itirid}/" target="_blank" rel="noopener noreferrer">irishtune.info</a>`
+		? `${links || ref.theSessionRecordingId ? " " : ""}<a href="https://www.irishtune.info/album/${ref.itirid}/" target="_blank" rel="noopener noreferrer">irishtune.info</a>`
+		: "";
+	const icon = REFERENCE_TYPE_ICONS[ref.type];
+	const typeMark = icon
+		? `<span role="img" aria-label="${ref.type}" title="${ref.type}">${icon}</span> `
 		: "";
 	const refHeader =
-		ref.artists && ref.url
-			? `<div class="url">${ref.artists} <a href="${ref.url}" target="_blank" rel="noopener noreferrer">${domain}</a>${theSession + iti}</div>`
+		ref.artists && links
+			? `<div class="url">${typeMark}${ref.artists} ${links}${theSession + iti}</div>`
 			: ref.artists
-				? `<div class="artists">${ref.artists}</div>`
-				: ref.url
-					? `<div class="url"><a href="${ref.url}" target="_blank" rel="noopener noreferrer">${domain}</a></div>` //extract the domain for display so as not to waste space on the full url
+				? `<div class="artists">${typeMark}${ref.artists}</div>`
+				: links
+					? `<div class="url">${typeMark}${links}</div>`
 					: "";
 	const refItemId = ref._crId ? ` id="cr-r${ref._crId}"` : "";
 	const tuneListHtml = ref._tuneList

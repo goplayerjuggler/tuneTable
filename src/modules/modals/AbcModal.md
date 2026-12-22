@@ -8,7 +8,7 @@ Modal for viewing and editing ABC notation as rendered sheet music. Extends the 
 
 ## Modes
 
-The modal operates in one of two modes, switchable via the context-selector row when applicable.
+The modal operates in one of two modes, switchable via the context selector when applicable.
 
 ### Solo mode (default)
 
@@ -16,7 +16,7 @@ Displays the tune that was clicked. All editing controls are available: transpos
 
 ### Set mode
 
-Displays all tunes in a set as a single concatenated score. The tunes are read from `window.tunesData` using each set-list entry's preferred setting (resolved via `resolveAbcForEntry` from `setUtils.js`). Editing controls are hidden; pagination still works.
+Displays all tunes of a set, or of a reference covering several tunes, as a single concatenated score. The tunes are read from `window.tunesData` using each set-list entry's preferred setting (resolved via `resolveAbcForEntry` from `setUtils.js`). Editing controls are hidden; pagination still works.
 
 N (notes), S (source), and D (discography) header lines are removed from the ABC that's sent to ABCJS.
 
@@ -24,12 +24,11 @@ N (notes), S (source), and D (discography) header lines are removed from the ABC
 
 ## Context selector
 
-When the current tune belongs to one or more sets in `window._setLists`, a row of buttons appears above the main controls:
+When the current tune belongs to a set in `window._setLists`, or to a reference covering several tunes, a **Mode** drop-down appears below the score, with these options:
 
-- **This tune** — returns to solo mode.
-- **Set: [name]** — switches to set mode for that set. Hovering the button shows the name of the set list it belongs to.
-
-Sets are deduplicated by their tunes-array content. If the same tunes appear in multiple set lists, only the first occurrence is shown (its set-list name appears as a tooltip).
+- **Single tune** — returns to solo mode.
+- **Set: [name]** — the scores of that set. The option’s tooltip is the name of the set list it belongs to. Sets are deduplicated by their tunes-array content: if the same tunes appear in multiple set lists, only the first occurrence is shown.
+- **Reference: [performers] (n tunes)** — the scores of a recording (or other reference) that includes this tune among others, in the order played. Without performers, the album or the tune names are shown instead; the tooltip always lists the tune names. Offered when at least one other tune of the reference has a score in the current list; “2 of 3 scores” means one is missing and is skipped. Each score is the setting given by the reference’s `abcX`, else the first.
 
 ---
 
@@ -74,7 +73,7 @@ Appears when any setting has been modified relative to the state at open (dirty 
 
 ## Pagination
 
-Long scores are split into pages of up to 12 SVG lines each.
+Long scores are split into pages of up to 10 SVG lines each.
 
 Navigation:
 - **← Prev** / **Next →** buttons with a page counter (only when there is more than one page). They sit at the bottom right of the last system on the page, overlaid on the last system (absolutely positioned inside an `.abc-last-line` wrapper) so that they take no vertical space (see `#abcPageNav` in the stylesheet).
@@ -95,8 +94,8 @@ The modal header (title bar) hides automatically after opening to maximise the v
 
 | Method | Description |
 |---|---|
-| `openWithTune(tune, { abcX })` | Initialise state and open the modal, optionally on the setting matching `abcX`. Discovers set contexts from `window._setLists`. |
-| `selectContext(idx)` | Switch to solo (`0`) or a set context (`1+`). |
+| `openWithTune(tune, { abcX })` | Initialise state and open the modal, optionally on the setting matching `abcX`. Discovers contexts from `window._setLists` and the tune’s references. |
+| `selectContext(idx)` | Switch to solo (`0`) or a set or reference context (`1+`). |
 | `transpose(semitones)` | Transpose by ±n semitones (solo only). |
 | `navigate(direction)` | Move between tune settings: `+1` or `−1` (solo only). |
 | `toggleView()` | Switch between rendered and ABC-text views (solo only). |
@@ -117,7 +116,7 @@ The modal header (title bar) hides automatically after opening to maximise the v
 | `reprocessTune` (`processTuneData.js`) | Updating tune metadata after save |
 | `formatReference`, `formatNoteLinks` (`utils.js`) | Rendering the notes/references block beneath the score |
 | `getAbcX`, `findAbcIndicesByX` (`utils.js`) | Reading and matching `X:` headers, for `abcX` and Share |
-| `resolveAbcForEntry`, `tuneMatchesEntry` (`setUtils.js`) | Set-list entry resolution |
+| `findTuneByEntry`, `resolveAbcForEntry`, `tuneMatchesEntry` (`setUtils.js`) | Set-list and reference entry resolution |
 
 `setUtils.js` is also imported by `TuneSelectionsModal.js`, which should use the same exported `findTuneByEntry` instead of its local copy.
 
@@ -134,8 +133,8 @@ The modal header (title bar) hides automatically after opening to maximise the v
 | `currentTuneAbc` | Pre-transposition base for the active setting. |
 | `currentTransposedAbc` | `currentTuneAbc` transposed by `currentTranspose`. |
 | `currentTranspose` | Accumulated semitone offset from the base. |
-| `setContexts` | Array of `{ setListName, setName, tunes }` objects. |
-| `currentContextIndex` | `0` = solo; `1+` = set at `setContexts[idx - 1]`. |
+| `setContexts` | Array of `{ setListName, setName, tunes, label }` objects: sets, then references. `label` is given for references only, where `setListName` holds the tooltip (the tune names) and `setName` the performers. |
+| `currentContextIndex` | `0` = solo; `1+` = set or reference at `setContexts[idx - 1]`. |
 | `allSvgs` | All SVG lines from the last render, used for pagination. |
 | `currentPage` | Zero-based current page index. |
-| `LINES_PER_PAGE` | Number of SVG lines per page (default: `12`). |
+| `LINES_PER_PAGE` | Number of SVG lines per page (default: `10`). |

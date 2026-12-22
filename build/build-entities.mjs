@@ -6,7 +6,8 @@
 // web page, a book… Not to be confused with a tune's own `references`.
 // A reference lives in a file of its own, inside its release (`release.references`):
 // then it needn't name the release, which it takes from its parent, or inside a tune
-// (an entry of `tune.references` that has `credits`): then it needn't list the tune.
+// (an entry of `tune.references` that has `credits`, `singleTune` or a release): then it
+// needn't list the tune.
 //
 // Pipeline (driven by build-tune-lists.mjs):
 //   1. loadEntities       — read, normalise (shorthands and defaults), validate, resolve;
@@ -27,7 +28,8 @@ import {
   abcXs,
   DEFAULT_RELEASE_TYPE,
   RELEASE_ID_FIELDS,
-  entityResolvers
+  entityResolvers,
+  withMembers
 } from "../src/entityReferences.mjs";
 
 // ─── Identity ─────────────────────────────────────────────────────────────────
@@ -128,14 +130,18 @@ const normaliseTunes = (entity) =>
       }
     : entity;
 
+/** Shorthands of a credit and of its `members`, which are credits too. */
+const normaliseCredit = (credit) => {
+  if (typeof credit === "string") return credit;
+  const c = withList(credit, "instrument", "instruments");
+  return c.members
+    ? { ...c, members: c.members.map((m) => normaliseCredit(asCredit(m))) }
+    : c;
+};
+
 const normaliseCredits = (entity) =>
   entity.credits
-    ? {
-        ...entity,
-        credits: entity.credits.map((c) =>
-          typeof c === "string" ? c : withList(c, "instrument", "instruments")
-        )
-      }
+    ? { ...entity, credits: entity.credits.map(normaliseCredit) }
     : entity;
 
 const normaliseArtist = (artist) =>
@@ -238,42 +244,80 @@ const embeddedReferences = (releasePairs) =>
   );
 
 /**
- * The references embedded in tunes: an entry of a tune's `references` that has `credits` is
- * a reference entity, which points at its tune unless it gives its own `tunes` (its `abcX`, if
- * any, then goes onto that entry). Such an entry is moved out of the tune (mutating it) and
- * returned as an entry like those read from the `references/` files; it is private if its
- * tune is. Entries without `credits` stay as they are, and so do those of a tune that has
- * neither `theSessionId` nor `ttId`: there would be nothing to link them by.
+ * Whether an entry of a tune's `references` is a reference entity: it has `credits`,
+ * `singleTune` or an inline `release`, or names a release. (An entry with the free-text
+ * `artists` or `album` fields is not taken for one just because it names a release.)
  */
-function embeddedTuneReferences(tunes) {
-  const pairs = [];
+const isTuneEntity = (ref) =>
+  has(ref.credits) ||
+  has(ref.singleTune) ||
+  has(ref.release) ||
+  (Boolean(releaseRefField(ref)) && !has(ref.artists) && !has(ref.album));
+
+/**
+ * The references embedded in tunes (see isTuneEntity). Each points at its tune unless it
+ * gives its own `tunes`; `singleTune` is shorthand for details of that one tune (`n`,
+ * `name`…), and `abcX` (if any) goes onto the same entry. An inline `release` is returned
+ * with the releases, and the reference names it. Such references are moved out of the tune
+ * (mutating it) and returned as entries like those read from the `references/` files; they
+ * (and their releases) are private if their tune is. Other entries stay as they are, and
+ * so do those of a tune that has neither `theSessionId` nor `ttId`: there would be nothing
+ * to link them by. Pushes problems onto `errors`.
+ *
+ * @returns {{references: object[], releases: object[]}}
+ */
+function embeddedTuneReferences(tunes, errors) {
+  const references = [];
+  const releases = [];
   for (const tune of tunes) {
+    const { fileName } = tune;
     const own = [tune.references ?? []].flat();
     const link = has(tune.theSessionId)
       ? { theSessionId: tune.theSessionId }
       : has(tune.ttId) && { ttId: tune.ttId };
-    const lifted = own.filter((ref) => has(ref.credits));
+    const lifted = own.filter(isTuneEntity);
     if (!lifted.length) continue;
     if (!link) {
       console.warn(
-        `Warning: ${tune.fileName}: tune has no theSessionId or ttId, so its references with credits stay as they are`
+        `Warning: ${fileName}: tune has no theSessionId or ttId, so its reference entities stay as they are`
       );
       continue;
     }
-    pairs.push(
-      ...lifted.map(({ abcX, ...ref }) => ({
+    for (const { abcX, singleTune, release, ...ref } of lifted) {
+      const fail = (msg) => errors.push(`${fileName}: tune reference ${msg}`);
+      if (singleTune && ref.tunes)
+        fail("has both singleTune and tunes: keep one");
+      if (["theSessionId", "ttId", "title"].some((k) => has(singleTune?.[k])))
+        fail("has a singleTune with an identifier: it is always its own tune");
+      let parent = {};
+      if (release) {
+        if (releaseRefField(ref))
+          fail(`has both release and ${releaseRefField(ref)}: keep one`);
+        if (release.references)
+          fail("has an inline release with references: not supported there");
+        const entry = normaliseRelease({
+          ...release,
+          isPrivate: tune.isPrivate || release.isPrivate
+        });
+        releases.push({ entry, fileName });
+        parent = { ...releaseIdentifier(entry), isPrivate: entry.isPrivate };
+      }
+      references.push({
         entry: {
           ...ref,
-          tunes: ref.tunes ?? [{ ...link, ...(has(abcX) && { abcX }) }],
-          isPrivate: tune.isPrivate || ref.isPrivate
+          ...parent,
+          tunes: ref.tunes ?? [
+            { ...link, ...(has(abcX) && { abcX }), ...singleTune }
+          ],
+          isPrivate: tune.isPrivate || ref.isPrivate || parent.isPrivate
         },
-        fileName: tune.fileName
-      }))
-    );
+        fileName
+      });
+    }
     tune.references = own.filter((ref) => !lifted.includes(ref));
     if (!tune.references.length) delete tune.references;
   }
-  return pairs;
+  return { references, releases };
 }
 
 /** Checks each entry has an identifier and that none is used twice; pushes problems onto `errors`. */
@@ -315,7 +359,8 @@ function checkIdentity(kind, pairs, keysOf, errors) {
  * References always get an `id` (derived from release + track, else the first
  * URL, if not given). References embedded in a release (`release.references`)
  * are loaded with the others; the published release doesn't carry them. So are those
- * embedded in a tune of `tunes` (see embeddedTuneReferences), which are removed from it. An absent `language` means English. A credit (of a
+ * embedded in a tune of `tunes` (see embeddedTuneReferences), which are removed from it
+ * (with their inline releases, which join the other releases). An absent `language` means English. A credit (of a
  * reference or a release) that names a known artist but gives neither `role`
  * nor `instruments` gets the artist's first instrument. A release's credit can be limited
  * to some tracks with `trackNumbers` and/or `indexes` (positions in `release.references`);
@@ -336,19 +381,24 @@ export async function loadEntities(
     );
   const artistPairs = mapEntries(rawArtists, normaliseArtist);
   const errors = [];
-  const releasePairs = mapEntries(rawReleases, normaliseRelease).map(
-    ({ entry, fileName }) => ({
-      entry: scopeCredits(entry, fileName, errors),
-      fileName
-    })
-  );
+  const fromTunes = embeddedTuneReferences(tunes, errors);
+  const releasePairs = [
+    ...mapEntries(rawReleases, normaliseRelease),
+    ...fromTunes.releases
+  ].map(({ entry, fileName }) => ({
+    entry: scopeCredits(entry, fileName, errors),
+    fileName
+  }));
   // Embedded references take their release's identifier, so the releases come first.
+  const outsideTunes = [...rawReferences, ...embeddedReferences(releasePairs)];
+  for (const { entry, fileName } of outsideTunes)
+    for (const key of ["singleTune", "release"])
+      if (has(entry[key]))
+        errors.push(
+          `${fileName}: "${key}" is only for a reference written in a tune`
+        );
   const referencePairs = mapEntries(
-    [
-      ...rawReferences,
-      ...embeddedReferences(releasePairs),
-      ...embeddedTuneReferences(tunes)
-    ],
+    [...outsideTunes, ...fromTunes.references],
     normaliseReference
   );
 
@@ -403,7 +453,7 @@ export async function loadEntities(
       `Warning: ${fileName}: ${kind} "${entity.id ?? entity.title}" ${msg}`
     );
   const checkCredits = (credits, warn) =>
-    (credits ?? []).map(asCredit).forEach((credit) => {
+    withMembers((credits ?? []).map(asCredit)).forEach((credit) => {
       if ((has(credit.id) || has(credit.qId)) && !all.resolveArtist(credit))
         warn(`credits unknown artist "${credit.id ?? credit.qId}"`);
       (credit.instruments ?? [])
@@ -438,14 +488,16 @@ export async function loadEntities(
     .map(({ entry: { notes, ...rest } }) => rest); //filter out notes for now
 
   const { resolveArtist } = entityResolvers(visibleArtists, []);
+  // A band's members get their own default instrument only if the band has none.
+  const withDefaults = (credit) => {
+    const c = withDefaultInstrument(asCredit(credit), resolveArtist);
+    return c.members && !c.instruments?.length
+      ? { ...c, members: c.members.map(withDefaults) }
+      : c;
+  };
   const withDefaultInstruments = (entity) =>
     entity.credits
-      ? {
-          ...entity,
-          credits: entity.credits.map((c) =>
-            withDefaultInstrument(asCredit(c), resolveArtist)
-          )
-        }
+      ? { ...entity, credits: entity.credits.map(withDefaults) }
       : entity;
   const visibleReleases = releasePairs
     .filter(visible)
@@ -570,7 +622,9 @@ export function entitiesFor(tunes, model) {
   );
   const references = model.references.filter((r) => ids.has(r.id));
   const releases = new Set(references.map(model.resolveRelease));
-  const credits = [...references, ...releases].flatMap((e) => e?.credits ?? []);
+  const credits = withMembers(
+    [...references, ...releases].flatMap((e) => e?.credits ?? [])
+  );
   const artists = new Set(credits.map(model.resolveArtist));
   const instrumentKeys = new Set(credits.flatMap((c) => c.instruments ?? []));
 

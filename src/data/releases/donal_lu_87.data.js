@@ -4,15 +4,19 @@ export default {
 	year: 1987,
 	title: "Donal Lunny",
 	credits: [
-		{ id: "lunny_do", allInstruments: true },
-
-		{ name: "Nollaig Ní Cathasaigh", instruments: ["fiddle", "viola"] },
-		{ id: "ogpotts_se", allInstruments: true },
-		{ name: "Steve White", instruments: ["congas", "percussion"] },
-		{ name: "Cormac Breathnach", instrument: "flute" },
-		{ name: "Arty McGlynn", instrument: "guitar" },
-		{ name: "Manus Lunny", instrument: "bouzouki" },
-		{ name: "Damien Quinn", instrument: "bodhrán" }
+		{
+			name: "Donal Lunny Band",
+			members: [
+				{ id: "lunny_do", allInstruments: true },
+				{ name: "Nollaig Ní Cathasaigh", instruments: ["fiddle", "viola"] },
+				{ id: "ogpotts_se", allInstruments: true },
+				{ name: "Steve White", instruments: ["congas", "percussion"] },
+				{ name: "Cormac Breathnach", instrument: "flute" },
+				{ name: "Arty McGlynn", instrument: "guitar" },
+				{ name: "Manus Lunny", instrument: "bouzouki" },
+				{ name: "Damien Quinn", instrument: "bodhrán" }
+			]
+		}
 	],
 	lead: 1,
 	notes: `Beo Beathaioch Sa Cheolaras Naisiunta (Live at the National Concert Hall), Dublin

@@ -20,9 +20,15 @@
 // A `tunes` entry may give `n`, the number of times the tune is played there (a number, or a
 // fraction as a string: "7/3"), shown as "×n" after its name in the list of the reference's tunes.
 //
+// (In a reference written inside a tune, `singleTune` is shorthand for a `tunes` list of
+// that tune alone; the build expands it, so the app never sees it.)
+//
 // A `tunes` entry may also have `abcX`: the `X:` header of the item of `tune.abc` that
 // the reference is about. The hydrated reference carries those as `abcX` (strings), and
 // getCombinedReferences (processTuneData.js) merges the ABC's N: and H: comments into it.
+//
+// Credits sharing the same instruments are grouped ("A, B (fiddles)": an instrument's plural
+// is its `enPlural`, else guessed), and a credit may list the `members` of a band.
 //
 // A release of type "album" (the default type) is shown as the reference's `album`; any
 // other release (a book…) is named at the start of the notes instead. A release's `lead`
@@ -68,12 +74,7 @@ const asReleaseRef = ({
   mbId,
   discogsId,
   theSessionRecordingId
-}) => ({
-  id: releaseId,
-  mbId,
-  discogsId,
-  theSessionRecordingId
-});
+}) => ({ id: releaseId, mbId, discogsId, theSessionRecordingId });
 
 /** `resolveArtist` (by `id`, then `qId`) and `resolveRelease` (a reference's release) over the given lists. */
 export const entityResolvers = (artists, releases) => {
@@ -111,39 +112,67 @@ const leadLine = (release, model) =>
     .filter(Boolean)
     .join(", ");
 
+/** "jig" -> "jigs", "march" -> "marches"; a word already ending in "s" is left alone. */
+const plural = (word) =>
+  /(ch|sh|ss|x|z)$/.test(word)
+    ? `${word}es`
+    : word.endsWith("s")
+      ? word
+      : `${word}s`;
+
+/** The credits, each followed by its `members` (of a band or group), if any. */
+export const withMembers = (credits) =>
+  credits.flatMap((c) => [c, ...withMembers(c.members ?? [])]);
+
 /**
  * "Name (role, instrument, …), …" for the given credits.
+ * Consecutive credits with the same instruments are grouped, with the instruments in the
+ * plural: "A, B (fiddles)". A credit with `members` (a band) is "Band (fiddles): A, B".
+ * As soon as there is a group or a band, ";" separates the items, to show where each ends.
  * A credit that is `unsure` shows a "?" after each of its instruments, or after the name if it has none: "A (fiddle?)", "A?".
  * A credit with no name but a role or instruments shows "?" as the name: "? (piano)".
  */
 function creditLine(credits, model) {
   const { instruments } = model;
-  return credits
-    .map((c) => {
+  const label = (key, many) => {
+    const { en = key, enPlural } = instruments[key] ?? {};
+    return many ? (enPlural ?? plural(en)) : en;
+  };
+  const groups = [];
+  for (const c of credits) {
+    const name =
+      creditName(c, model) ??
+      // An unknown performer ("?") is shown only if there is a role or instrument to show.
+      (c.role || c.instruments?.length ? "?" : null);
+    if (!name) continue;
+    // Only credits that differ by their name alone can be grouped.
+    const key =
+      !c.role && !c.unsure && !c.members && c.instruments?.length
+        ? c.instruments.join()
+        : null;
+    const last = groups.at(-1);
+    if (key && last?.key === key) last.names.push(name);
+    else groups.push({ key, credit: c, names: [name] });
+  }
+  let separator = ", ";
+  return groups
+    .map(({ credit: c, names }) => {
       // `unsure`: the credit may not apply (to this track, or to this instrument).
       const mark = c.unsure ? "?" : "";
+      const members = c.members && creditLine(c.members, model);
+      const many = names.length > 1 || c.members?.length > 1;
+      if (names.length > 1 || members) separator = "; ";
       const details = [
         c.role,
-        ...(c.instruments ?? []).map((k) => `${instruments[k]?.en ?? k}${mark}`)
+        ...(c.instruments ?? []).map((k) => `${label(k, many)}${mark}`)
       ].filter(Boolean);
-      // An unknown performer ("?") is shown only if there is a role or instrument to show.
-      const name = creditName(c, model) ?? (details.length ? "?" : null);
-      if (!name) return null;
-      return details.length
-        ? `${name} (${details.join(", ")})`
-        : `${name}${mark}`;
+      const item = details.length
+        ? `${names.join(", ")} (${details.join(", ")})`
+        : `${names[0]}${mark}`;
+      return members ? `${item}: ${members}` : item;
     })
-    .filter(Boolean)
-    .join(", ");
+    .join(separator);
 }
-
-/** "jig" -> "jigs", "march" -> "marches"; a word already ending in "s" is left alone. */
-const plural = (word) =>
-  /(ch|sh|x|z)$/.test(word)
-    ? `${word}es`
-    : word.endsWith("s")
-      ? word
-      : `${word}s`;
 
 /**
  * Counts the rhythms of the tunes, in order of first appearance: "2 jigs; hop jig".
@@ -249,14 +278,14 @@ export function toReference(ref, indices, model) {
     ref.year, // of the reference itself: that of its release, if any, is in the label
     [trackInfo, ref.title].filter(Boolean).join(": "),
     ...mentions,
-    ref.notes,
-    ...moreUrls // bare URLs are linkified by formatReference
+    ref.notes
   ]
     .filter(Boolean)
     .join(" | ");
 
   return {
     referenceId: ref.id,
+    _tunes: ref.tunes?.length > 1 ? ref.tunes : undefined, // generated too: the score viewer offers their scores
     _tuneList: tuneList || undefined, // generated, so not part of `notes` nor exported: formatReference renders it, calculateCrossRefs scans it apart
     type: ref.type,
     language: ref.language,
@@ -267,6 +296,7 @@ export function toReference(ref, indices, model) {
       creditLine((release?.credits ?? []).filter(onTrack), model) ||
       undefined,
     url,
+    moreUrls: moreUrls.length ? moreUrls : undefined,
     album: (isAlbum && releaseLabel) || undefined,
     notes,
     theSessionRecordingId: release?.theSessionRecordingId || undefined,
