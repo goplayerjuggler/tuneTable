@@ -28,9 +28,10 @@ I listened to this album dozens of times back around 1990; it had a big impact o
 				{ theSessionId: 1353, name: "Across The Hill", rhythm: "jig" },
 				{
 					theSessionId: 37,
+					n: "1 6/7",
 					name: "An Fáinne Óir",
 					startTime: "2:35",
-					notes: `In this recording the last part is just played once, not twice. You could say the structure is AABBCCDDEEFFG`
+					notes: `Here, the first time round, the last part is omitted; but it's played the second time round.`
 				}
 				//the gold ring
 			]

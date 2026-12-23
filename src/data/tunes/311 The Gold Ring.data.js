@@ -1,16 +1,15 @@
 export default {
-	name: "The Gold Ring",
+	aka: "An Fáinne Óir",
 	norbeckId: 104,
 	parts: "AABBCCDDEEFFGG",
 	tags: "shifted downbeat",
 	groups: "su",
-	rhythm: "jig",
 	abc: `
 X: 1
 T: The Gold Ring
 R: jig
 Z:abc-transcription Malcolm Schonfield
-H:1. I didn't see a setting that quite satisfied me on thesession.org, so I wrote this one. Still not 100% probably. 
+H:1. I didn't see a setting that quite satisfied me on thesession.org, so I wrote this one. Still not 100\\% probably. 
 H:2. Putting the repeats this way (with a whole triplet as an anacrucis/pickup for each section) is a bit of an experiment; I haven't seen it written that way elsewhere. It seems to work; sort of.
 H:3. In the last bit of the A part, it can sound “crooked” to me with a sort of shifted downbeat effect. Something like this in ABC: 
 H: [M:9/8] BAG A2d cAF | [M:12/8] GBd gfg afd cAF G2A
