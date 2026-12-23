@@ -194,6 +194,12 @@ https://www.tg4.ie/en/other-brands/gradam-ceoil/previous-winners/special-contrib
 		]
 	},
 	{
+		id: "peoples_si",
+		name: "Siobhán Peoples",
+		instrument: "fiddle",
+		theSessionComposerId: 1172
+	},
+	{
 		id: "orourke_ja",
 		name: "Jason O’Rourke",
 		instrument: "concertina",

@@ -1,5 +1,6 @@
 export default [
 	{
+		type: "video",
 		//polkas piqués
 		urls: [
 			"https://www.facebook.com/share/v/1QXBi1vUKG/",

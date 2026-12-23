@@ -18,6 +18,7 @@ export default [
 		]
 	},
 	{
+		type: "video",
 		url: "https://www.youtube.com/watch?v=sPXJkUaQH6o",
 		duration: "4:20",
 		tunes: [
