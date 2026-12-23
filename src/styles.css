@@ -143,6 +143,76 @@ h1 {
   box-shadow: 0 0 0 3px rgba(49, 130, 206, 0.1);
 }
 
+.filter-btn {
+  min-width: 0;
+  cursor: pointer;
+}
+
+.filter-panel {
+  width: min(320px, calc(100vw - 32px));
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-container);
+  color: var(--text-primary);
+}
+
+.filter-panel:popover-open,
+.filter-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.filter-panel h2 {
+  font-size: 1.1em;
+}
+
+.filter-actions {
+  flex-direction: row;
+  justify-content: flex-end;
+}
+
+.filter-actions .filter-select {
+  min-width: 0;
+  cursor: pointer;
+}
+
+.artist-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  text-decoration: underline dotted;
+  cursor: pointer;
+}
+
+.artist-dialog {
+  margin: auto;
+  width: min(480px, calc(100vw - 32px));
+  max-height: 85vh;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-container);
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+
+.artist-dialog > * {
+  margin-bottom: 10px;
+}
+
+.artist-dialog dt {
+  font-weight: 600;
+}
+
+.artist-dialog ul {
+  padding-left: 20px;
+}
+
 /* Search container: grows to fill available space */
 .search-container {
   position: relative;
@@ -459,6 +529,7 @@ tbody tr:hover > td {
   color: var(--badge-text);
   border: 1px solid var(--badge-border);
   border-radius: 12px;
+  font-family: inherit;
   font-size: 11px;
   font-weight: 600;
   vertical-align: middle;
@@ -2692,6 +2763,27 @@ tr.tune-selected td:first-child {
   .add-tunes-btn {
     padding: 10px 12px;
     font-size: 14px;
+  }
+
+  .filter-panel .filter-select {
+    flex: none;
+  }
+
+  /* Row menus become a bottom sheet, so they can't open off-screen */
+  .tune-context-menu {
+    position: fixed;
+    top: auto;
+    right: 8px;
+    bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+    left: 8px;
+    max-height: 70vh;
+    overflow-y: auto;
+  }
+
+  .tune-menu-item {
+    min-height: 44px;
+    font-size: 16px;
+    white-space: normal;
   }
 
   /* Prevent dropdown from overflowing the viewport edge */

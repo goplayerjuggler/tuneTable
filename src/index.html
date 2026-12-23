@@ -26,6 +26,9 @@
 						</svg>
 					</button>
 				</form>
+				<button type="button" id="filterBtn" class="filter-select filter-btn" popovertarget="filterPanel">Filter</button>
+				<div id="filterPanel" class="filter-panel" popover role="dialog" aria-labelledby="filterTitle">
+				<h2 id="filterTitle">Filter tunes</h2>
 				<select id="rhythmFilter" class="filter-select" aria-label="Filter by rhythm">
 					<option value="">All rhythms</option>
 				</select>
@@ -38,6 +41,11 @@
 				<select id="typeFilter" class="filter-select" aria-label="Filter by type of reference">
 					<option value="">All references</option>
 				</select>
+				<div class="filter-actions">
+					<button type="button" id="clearFiltersBtn" class="filter-select">Clear</button>
+					<button type="button" class="filter-select" popovertarget="filterPanel" popovertargetaction="hide">Done</button>
+				</div>
+				</div>
 				<!-- Edit menu dropdown -->
 				<div class="dropdown">
 					<button id="editMenuBtn" class="add-tunes-btn" aria-haspopup="true" aria-controls="editMenuDropdown"

@@ -36,6 +36,7 @@ import { eventBus } from "./modules/events/EventBus.js";
 import javascriptify from "@goplayerjuggler/abc-tools/src/javascriptify.js";
 import IntroModal from "./modules/modals/IntroModal.js";
 import { formatReference } from "./utils.js";
+import { artistInfoTest, linkArtists, namesOf, openArtistDialog } from "./modules/modals/artistDialog.js";
 import {
 	createEntityModel,
 	hydrateReferencesFromEntities
@@ -874,11 +875,7 @@ function collapseNotes(btn) {
 // Returns an array of { type, value } objects covering rhythm, parts, key,
 // composer(s), origin, tags, and structure.
 function getTuneMetadata(tune) {
-	const tags = tune.tags
-		? Array.isArray(tune.tags)
-			? tune.tags
-			: [tune.tags]
-		: [];
+	const tags = [].concat(tune.tags ?? []);
 	const origins = tune.origin
 		? tune.origin.match(/([^;]+)\.?/g).map((o) => o.trim())
 		: [];
@@ -900,6 +897,22 @@ function getTuneMetadata(tune) {
 		...tags.map((v) => ({ type: "tag", value: v })),
 		tune.structure && { type: "structure", value: tune.structure }
 	].filter(Boolean);
+}
+
+// The tags a tune gets from its references (and their releases and artists).
+// They are rendered with the reference, not with the tune, but filter it too.
+function getFilterMetadata(tune) {
+	return [
+		...getTuneMetadata(tune),
+		...tune.combinedReferences.flatMap((ref) =>
+			[].concat(ref.tags ?? []).map((value) => ({ type: "tag", value }))
+		)
+	];
+}
+
+function badgeHtml(type, value) {
+	const isActive = !!activeBadgeFilters.get(type)?.has(value.toLowerCase());
+	return `<button type="button" class="badge${isActive ? " badge--active" : ""}" aria-pressed="${isActive}" data-meta-type="${type}" data-meta-value="${value}">${value}</button>`;
 }
 
 // Toggle a badge filter on/off. Uses AND-logic between types, OR-logic within
@@ -1370,6 +1383,8 @@ function fillMenu(menu, items) {
 				if (keepOpen) e.stopPropagation();
 				else closeTuneMenu();
 				action();
+				// the sub-menu replaced the focused button
+				if (keepOpen) menu.querySelector("button")?.focus();
 			});
 			return btn;
 		})
@@ -1475,6 +1490,18 @@ function onTableClick(e) {
 				: openTuneMenu(trigger);
 		return;
 	}
+	const artistLink = e.target.closest(".artist-link");
+	if (artistLink) {
+		openArtistDialog(window.entities.artists[artistLink.dataset.artist], {
+			instruments: window.entities.instruments,
+			tunes: window.tunesData,
+			onTune: (tune) => {
+				document.getElementById("searchInput").value = tune.name;
+				applyFilters();
+			}
+		});
+		return;
+	}
 	const scoreLink = e.target.closest(
 		"a.tune-name.has-abc, .tune-incipit--clickable"
 	);
@@ -1502,6 +1529,7 @@ function renderTable() {
 	tbody.innerHTML = "";
 	const observer = getRowObserver();
 	const onScreenIds = new Set(window.filteredData.map((t) => t._crId));
+	const hasArtistInfo = artistInfoTest(window.tunesData);
 	window.filteredData.forEach((tune, index) => {
 		const row = document.createElement("tr");
 		row.dataset.tuneIndex = index; // used by the IntersectionObserver callback
@@ -1509,7 +1537,12 @@ function renderTable() {
 		if (tune._isCrTarget) row.id = `cr-t${tune._crId}`;
 
 		// ── References column ─────────────────────────────────────────
-		const acc = { referencesHtml: "", hasTheSessionLink: false };
+		const acc = {
+			referencesHtml: "",
+			hasTheSessionLink: false,
+			tagHtml: (tag) => badgeHtml("tag", tag),
+			artistsHtml: (line) => linkArtists(line, window.entities?.artists, hasArtistInfo)
+		};
 		tune.combinedReferences.forEach((ref) =>
 			formatReference(ref, acc, setUpCrossRefLink)
 		);
@@ -1565,10 +1598,7 @@ function renderTable() {
 			(hasAbc ? settingsLabel : "");
 
 		const metadata = getTuneMetadata(tune)
-			.map(({ type, value }) => {
-				const isActive = activeBadgeFilters.get(type)?.has(value.toLowerCase());
-				return `<span class="badge${isActive ? " badge--active" : ""}" data-meta-type="${type}" data-meta-value="${value}">${value}</span>`;
-			})
+			.map(({ type, value }) => badgeHtml(type, value))
 			.join(" ");
 
 		// .tune-contour and .tune-incipit are always present as empty placeholders;
@@ -1602,7 +1632,7 @@ function renderTable() {
 			<td class="col-references">${acc.referencesHtml}${scoresHtml}</td>`;
 
 		// Badge clicks toggle metadata filters; preserve the tune's viewport position
-		row.querySelector(".tune-meta").addEventListener("click", (e) => {
+		row.addEventListener("click", (e) => {
 			const badge = e.target.closest(".badge");
 			if (!badge) return;
 			const anchorOffset = row.getBoundingClientRect().top;
@@ -1612,6 +1642,13 @@ function renderTable() {
 				tune,
 				anchorOffset
 			);
+			// re-rendering replaced the button: give it back the focus
+			const { metaType, metaValue } = badge.dataset;
+			document
+				.querySelector(
+					`tr[data-tune-index="${window.filteredData.indexOf(tune)}"] .badge[data-meta-type="${metaType}"][data-meta-value="${CSS.escape(metaValue)}"]`
+				)
+				?.focus({ preventScroll: true });
 		});
 
 		tbody.appendChild(row);
@@ -1631,6 +1668,13 @@ function applyFilters() {
 	const tonicFilter = document.getElementById("tonicFilter").value;
 	const modeFilter = document.getElementById("modeFilter").value;
 	const typeFilter = document.getElementById("typeFilter").value;
+
+	const activeCount = [rhythmFilter, tonicFilter, modeFilter, typeFilter].filter(
+		Boolean
+	).length;
+	document.getElementById("filterBtn").textContent = activeCount
+		? `Filter (${activeCount})`
+		: "Filter";
 
 	// Extracted to avoid repeating the same checks in every search branch.
 	// Tonic and mode are matched against the normalised key string split on first space.
@@ -1654,7 +1698,7 @@ function applyFilters() {
 	// AND across types, OR within the same type
 	const matchesBadgeFilters = (tune) => {
 		if (activeBadgeFilters.size === 0) return true;
-		const meta = getTuneMetadata(tune);
+		const meta = getFilterMetadata(tune);
 		for (const [type, values] of activeBadgeFilters) {
 			if (
 				!meta.some((m) => m.type === type && values.has(m.value.toLowerCase()))
@@ -1663,6 +1707,18 @@ function applyFilters() {
 		}
 		return true;
 	};
+
+	// searching one spelling of an artist's name finds the others too
+	const spellings = (window.entities?.artists ?? [])
+		.filter(
+			(a) =>
+				a.aka && namesOf(a).some((n) => n.toLowerCase().includes(searchTerm))
+		)
+		.flatMap(namesOf);
+	const namesMatch = (text) =>
+		[searchTerm, ...(searchTerm ? spellings : [])].some((name) =>
+			text?.toLowerCase().includes(name.toLowerCase())
+		);
 
 	window.filteredData = window.tunesData.filter((tune) => {
 		if (!matchesDropdowns(tune)) return false;
@@ -1678,17 +1734,19 @@ function applyFilters() {
 
 		// Search in metadata (rhythm, parts, key, composer, origin, tags, structure)
 		if (
-			getTuneMetadata(tune).some((m) =>
+			getFilterMetadata(tune).some((m) =>
 				m.value.toLowerCase().includes(searchTerm)
 			)
 		)
 			return true;
 
+		if (namesMatch(tune.composer)) return true;
+
 		// Search in references (artists and notes)
 		if (
 			tune.combinedReferences.some(
 				(ref) =>
-					ref.artists?.toLowerCase().includes(searchTerm) ||
+					namesMatch(ref.artists) ||
 					ref.notes?.toLowerCase().includes(searchTerm)
 			)
 		)
@@ -1923,6 +1981,13 @@ document.addEventListener("DOMContentLoaded", async function () {
 	document
 		.getElementById("typeFilter")
 		.addEventListener("change", applyFilters);
+
+	document.getElementById("clearFiltersBtn").addEventListener("click", () => {
+		document
+			.querySelectorAll("#filterPanel select")
+			.forEach((select) => (select.value = ""));
+		applyFilters();
+	});
 
 	document.querySelectorAll("th.sortable").forEach((th) => {
 		th.addEventListener("click", function () {

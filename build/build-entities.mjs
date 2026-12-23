@@ -482,10 +482,7 @@ export async function loadEntities(
   });
 
   const visible = ({ entry }) => isDevelopment || !entry.isPrivate;
-  // const visibleArtists = artistPairs.filter(visible).map((p) => p.entry);
-  const visibleArtists = artistPairs
-    .filter(visible)
-    .map(({ entry: { notes, ...rest } }) => rest); //filter out notes for now
+  const visibleArtists = artistPairs.filter(visible).map((p) => p.entry);
 
   const { resolveArtist } = entityResolvers(visibleArtists, []);
   // A band's members get their own default instrument only if the band has none.

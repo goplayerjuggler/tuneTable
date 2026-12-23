@@ -67,3 +67,27 @@ export function resolveAbcForEntry(entry, tune) {
 	}
 	return abcs[settingIdx] ?? null;
 }
+
+/**
+ * The tracks of a release as sets, in track order; tracks with no tune in `tunesData` are left out.
+ * @returns {{name: string, tunes: {tune: object, abcX?: string|number}[], missing: string[]}[]}
+ */
+export function releaseSets(release, model, tunesData) {
+	return model.references
+		.filter((ref) => model.resolveRelease(ref) === release)
+		.sort((a, b) => (a.trackNumber ?? 0) - (b.trackNumber ?? 0))
+		.map((ref) => {
+			const tunes = [];
+			const missing = [];
+			(ref.tunes ?? []).forEach((entry) => {
+				const tune = findTuneByEntry(entry, tunesData);
+				if (tune) tunes.push({ tune, abcX: entry.abcX });
+				else missing.push(entry.name ?? entry.inDatabase?.name ?? entry.title ?? "?");
+			});
+			const name = [ref.trackNumber && `Track ${ref.trackNumber}`, ref.title]
+				.filter(Boolean)
+				.join(": ");
+			return { name, tunes, missing };
+		})
+		.filter(({ tunes }) => tunes.length);
+}

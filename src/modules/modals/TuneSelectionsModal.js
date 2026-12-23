@@ -6,7 +6,7 @@ import { getIncipit } from "@goplayerjuggler/abc-tools";
 import javascriptify from "@goplayerjuggler/abc-tools/src/javascriptify.js";
 import { sendToEskinsTool } from "./sendToEskinsTool.js";
 
-import { findTuneByEntry } from "../setUtils.js";
+import { findTuneByEntry, releaseSets } from "../setUtils.js";
 
 /**
  * Build a short human-readable label for one setting within tune.abc.
@@ -189,6 +189,11 @@ export default class TuneSelectionsModal extends Modal {
 							</select>
 							<div class="ts-saved-list"></div>
 						</div>
+						<div class="ts-saved-row ts-release-row">
+							<label for="ts-release-select">Releases:</label>
+							<select id="ts-release-select" class="ts-sort-select"></select>
+							<button type="button" class="btn btn-sm ts-release-btn">Open as set list</button>
+						</div>
 					</div>
 					<div class="ts-builder"></div>
 				</div>
@@ -224,6 +229,9 @@ export default class TuneSelectionsModal extends Modal {
 			.querySelector(".ts-delete-btn")
 			.addEventListener("click", () => this._delete());
 		this.element
+			.querySelector(".ts-release-btn")
+			.addEventListener("click", () => this._openRelease());
+		this.element
 			.querySelector(".ts-sort-select")
 			.addEventListener("change", (e) => {
 				this._sortOrder = e.target.value;
@@ -246,6 +254,7 @@ export default class TuneSelectionsModal extends Modal {
 	_renderContents() {
 		this._renderAvailable();
 		this._renderSavedList();
+		this._renderReleases();
 		this._renderBuilder();
 		this.element.querySelector(".ts-name-input").value =
 			this._current?.name ?? "";
@@ -343,6 +352,58 @@ export default class TuneSelectionsModal extends Modal {
 			});
 			container.appendChild(item);
 		});
+	}
+
+	_renderReleases() {
+		const model = window.entities;
+		this._releases = (model?.releases ?? [])
+			.map((release) => ({
+				release,
+				sets: releaseSets(release, model, window.tunesData)
+			}))
+			.filter(({ sets }) => sets.length)
+			.sort((a, b) => a.release.title?.localeCompare(b.release.title));
+		this.element.querySelector(".ts-release-row").hidden =
+			!this._releases.length;
+		this.element.querySelector("#ts-release-select").replaceChildren(
+			...this._releases.map(
+				({ release: { title, id, year } }, i) =>
+					new Option(`${title ?? id}${year ? ` (${year})` : ""}`, i)
+			)
+		);
+	}
+
+	/** Open a release as a draft set list (one set per track); it's only kept if saved. */
+	_openRelease() {
+		const select = this.element.querySelector("#ts-release-select");
+		const chosen = this._releases[select.value];
+		if (
+			!chosen ||
+			(this._isDirty &&
+				!confirm("You have unsaved changes. Discard them and open this release?"))
+		)
+			return;
+		const draft = createSetList(select.selectedOptions[0].text);
+		draft.dateModified = draft.dateCreated;
+		draft.fromRelease = true;
+		draft.sets = chosen.sets.map(({ name, tunes, missing }) => ({
+			name,
+			comments: missing.length
+				? `Not in this library: ${missing.join(", ")}`
+				: "",
+			collapsed: false,
+			tunes: tunes.flatMap(({ tune, abcX }) => {
+				const idObj = resolveTuneId(tune, () => {});
+				return idObj
+					? [{ ...idObj, ...(abcX != null && { x: abcX }), notes: "" }]
+					: [];
+			})
+		}));
+		this._current = draft;
+		this._selectedSetIdx = 0;
+		this._renderContents();
+		select.value = this._releases.indexOf(chosen);
+		this._recomputeDirty();
 	}
 
 	_renderBuilder() {
@@ -1058,7 +1119,12 @@ export default class TuneSelectionsModal extends Modal {
 	_computeIsDirty() {
 		if (!this._current) return false;
 		const saved = this._setLists.find((sl) => sl.id === this._current.id);
-		if (!saved) return true;
+		// an untouched release draft can be left without a warning
+		if (!saved)
+			return !(
+				this._current.fromRelease &&
+				this._current.dateModified === this._current.dateCreated
+			);
 		return !this._contentEqual(this._current, saved);
 	}
 

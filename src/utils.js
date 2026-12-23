@@ -58,6 +58,32 @@ function formatNoteLinks(text, setUpCrossRefLink = noCrossRefLink) {
 		});
 }
 
+const externalLink = (url, text) =>
+	`<a href="${url}" target="_blank" rel="noopener noreferrer">${text}</a>`;
+
+/** Notes as HTML: markdown links, bare URLs and ``` blocks. */
+const formatNotes = (text, setUpCrossRefLink, onUrl) =>
+	formatNoteLinks(text, setUpCrossRefLink)
+		.replace(/(?<!")https?:\/\/[^\s<>"']+/g, (url) => {
+			try {
+				const { hostname, pathname, search } = new URL(url);
+				onUrl?.(url);
+				return externalLink(url, hostname + pathname + search);
+			} catch {
+				// In case URL parsing fails, leave the original
+				return url;
+			}
+		})
+		.replace(/```([^`]+)```/g, "<pre>$1</pre>");
+
+/** Links shown as their domain, so as not to waste space on the full URL. */
+const domainLinks = (urls) =>
+	urls
+		.map((url) =>
+			externalLink(url, url.match(/^(?:https?:\/\/)?(?:www\.)?([^/]+)/)[1])
+		)
+		.join(" ");
+
 // Reference types marked in a reference's header line; others (web, book, none) are not.
 const REFERENCE_TYPE_ICONS = { audio: "🎧", video: "🎬" };
 
@@ -69,25 +95,10 @@ const formatReference = (ref, acc, setUpCrossRefLink = noCrossRefLink) => {
 		const rawText = [ref.album && `album: ${ref.album}`, ref.notes]
 			.filter(Boolean)
 			.join(sep);
-		const formattedNotes = formatNoteLinks(rawText, setUpCrossRefLink)
-			.replace(/(?<!")https?:\/\/[^\s<>"']+/g, (url) => {
-				try {
-					const { hostname, pathname, search } = new URL(url);
-					if (
-						!acc.hasTheSessionLink &&
-						hostname === "thesession.org" &&
-						pathname &&
-						pathname.match(/\/tunes\/\d+/)
-					)
-						acc.hasTheSessionLink = true;
-					const display = hostname + pathname + search;
-					return `<a href="${url}" target="_blank" rel="noopener noreferrer">${display}</a>`;
-				} catch {
-					// In case URL parsing fails, leave the original
-					return url;
-				}
-			})
-			.replace(/```([^`]+)```/g, "<pre>$1</pre>");
+		const formattedNotes = formatNotes(rawText, setUpCrossRefLink, (url) => {
+			if (/^https?:\/\/thesession\.org\/tunes\/\d+/.test(url))
+				acc.hasTheSessionLink = true;
+		});
 
 		const lines = rawText.split("\n");
 		if (lines.length > 12) {
@@ -115,12 +126,7 @@ const formatReference = (ref, acc, setUpCrossRefLink = noCrossRefLink) => {
 	];
 	if (urls.some((url) => /\/\/(www\.)?thesession\.org\/tunes\/\d+/.test(url)))
 		acc.hasTheSessionLink = true;
-	const links = urls
-		.map((url) => {
-			const domain = url.match(/^(?:https?:\/\/)?(?:www\.)?([^/]+)/)[1];
-			return `<a href="${url}" target="_blank" rel="noopener noreferrer">${domain}</a>`;
-		})
-		.join(" ");
+	const links = domainLinks(urls);
 	const theSession = ref.theSessionRecordingId
 		? `${links ? " " : ""}<a href="https://thesession.org/recordings/${ref.theSessionRecordingId}" target="_blank" rel="noopener noreferrer">thessession</a>`
 		: "";
@@ -131,11 +137,13 @@ const formatReference = (ref, acc, setUpCrossRefLink = noCrossRefLink) => {
 	const typeMark = icon
 		? `<span role="img" aria-label="${ref.type}" title="${ref.type}">${icon}</span> `
 		: "";
+	const artists =
+		ref.artists && (acc.artistsHtml?.(ref.artists) ?? ref.artists);
 	const refHeader =
 		ref.artists && links
-			? `<div class="url">${typeMark}${ref.artists} ${links}${theSession + iti}</div>`
+			? `<div class="url">${typeMark}${artists} ${links}${theSession + iti}</div>`
 			: ref.artists
-				? `<div class="artists">${typeMark}${ref.artists}</div>`
+				? `<div class="artists">${typeMark}${artists}</div>`
 				: links
 					? `<div class="url">${typeMark}${links}</div>`
 					: "";
@@ -143,12 +151,17 @@ const formatReference = (ref, acc, setUpCrossRefLink = noCrossRefLink) => {
 	const tuneListHtml = ref._tuneList
 		? `<div class="notes tune-list">${formatNoteLinks(ref._tuneList, setUpCrossRefLink)}</div>`
 		: "";
+	const tags = [].concat(ref.tags ?? []);
+	const tagsHtml = tags.length
+		? `<div class="reference-tags">${acc.tagHtml ? tags.map(acc.tagHtml).join(" ") : `tags: ${tags.join(", ")}`}</div>`
+		: "";
 	acc.referencesHtml += `
 		<div class="reference-item"${refItemId}>
 
 			${refHeader}
 			${notesHtml}
 			${tuneListHtml}
+			${tagsHtml}
 		</div>`;
 };
 
@@ -173,6 +186,8 @@ export {
 	addLineBreaks,
 	findAbcIndicesByX,
 	formatNoteLinks,
+	formatNotes,
+	domainLinks,
 	formatReference,
 	getAbcX
 };

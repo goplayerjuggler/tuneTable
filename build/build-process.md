@@ -99,10 +99,12 @@ Every field is optional unless stated. At least one *identifier* must be non-nul
 
 | Entity | Identifiers | Other fields |
 |---|---|---|
-| artist | `id` (local), `qId` (Wikidata QID, integer), `theSessionComposerId` | `name`, `instruments` (keys, first = main instrument; or `instrument`, one key), `notes`, `urls` (or `url`, one string) |
-| release | `id` (local; made from `title` and `year` if no identifier is given), `mbId`, `discogsId`, `theSessionRecordingId` | `type` (default `album`), `title`, `year`, `notes`, `urls` (or `url`), `credits`, `lead`, `references` |
-| reference | `id` (local); or a release identifier (`releaseId`, `mbId`, `discogsId`, `theSessionRecordingId`) + `trackNumber`; or, failing both, `urls[0]` | `type` (default `audio` if it has a release), `language`, `title`, `year`, `duration`, `notes`, `urls` (or `url`, one string), `tunes`, `credits` |
+| artist | `id` (local), `qId` (Wikidata QID, integer), `theSessionComposerId` | `name`, `aka` (other spellings: an array or one string), `b` and `d` (birth and death years), `c` (country), `instruments` (keys, first = main instrument; or `instrument`, one key), `notes`, `urls` (or `url`, one string), `tags` |
+| release | `id` (local; made from `title` and `year` if no identifier is given), `mbId`, `discogsId`, `theSessionRecordingId` | `type` (default `album`), `title`, `year`, `notes`, `urls` (or `url`), `credits`, `lead`, `references`, `tags` |
+| reference | `id` (local); or a release identifier (`releaseId`, `mbId`, `discogsId`, `theSessionRecordingId`) + `trackNumber`; or, failing both, `urls[0]` | `type` (default `audio` if it has a release), `language`, `title`, `year`, `duration`, `notes`, `urls` (or `url`, one string), `tunes`, `credits`, `tags` |
 | instrument | the key | `{ qId, en, fr, enPlural }` (`enPlural` only if the guessed plural of `en` is wrong) |
+
+**Tags** (`tags`: an array, or one string) work on artists, releases and references as they do on tunes. A hydrated reference carries its own tags, its release's, and those of the artists (and band members) credited on that tune; `unsure` credits are left out. They are shown with the reference, and the tunes it is on can be searched and filtered by them.
 
 A reference's two lists:
 
@@ -301,3 +303,10 @@ Because list files are hashed by content, a manifest baked into a bundle can end
 - If the retry also fails, or the manifest lookup shows nothing changed for that list (a genuine error, not a stale hash), the original error is surfaced to the user as normal.
 
 This is deliberately reactive-only — there's no proactive background polling or refresh-on-modal-open — so the common case, where nothing is stale, involves no extra network requests.
+
+## Runtime uses of entities
+
+The app keeps the entities of the current list in `window.entities`.
+
+- **Releases in the set lists modal** (`releaseSets`, `src/modules/setUtils.js`): a release can be opened as a draft set list, one set per track, holding the tracks' tunes that are in the list. It is stored only if saved.
+- **Artist popup** (`src/modules/modals/artistDialog.js`): names of known artists in a reference's credit line are matched at runtime and become buttons, if there is something to show: an `aka`, more than one instrument, a birth (`b`) or death (`d`) year, a country, tags, notes, links or a composition. Its `notes` and `urls` are formatted as those of references are. The popup's heading is the artist's name, followed by `(b)`, `(? – d)` or `(b – d)`; below it are the instruments, `c` (country), `tags`, `notes` and links, and the tunes of the current list whose composer has the same name or `aka` (ignoring case, accents, apostrophe style and anything in brackets). `aka` spellings are also linked in credit lines, and searching for one spelling finds the others.

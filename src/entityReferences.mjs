@@ -258,6 +258,23 @@ export function toReference(ref, indices, model) {
   const onTrack = (c) =>
     !c.trackNumbers || c.trackNumbers.includes(ref.trackNumber);
   const tuneList = tuneListLine(ref.tunes ?? [], indices);
+  // Tags of the reference, of its release, and of the artists credited on this tune
+  // (not those of `unsure` credits). The same fallback as for `artists`.
+  const ownCredits = (ref.credits ?? []).filter(onTune);
+  const releaseCredits = (release?.credits ?? []).filter(onTrack);
+  const tags = [
+    ...new Set(
+      [
+        ref,
+        release,
+        ...withMembers(
+          ownCredits.length ? ownCredits : releaseCredits
+        )
+          .filter((c) => !c.unsure)
+          .map((c) => model.resolveArtist(c))
+      ].flatMap((entity) => entity?.tags ?? [])
+    )
+  ];
   // "Title (year), by A, B" (no "by" without lead artists); nothing if the release has no title.
   const releaseLabel =
     release?.title &&
@@ -290,6 +307,7 @@ export function toReference(ref, indices, model) {
     type: ref.type,
     language: ref.language,
     abcX: abcX.length ? abcX : undefined,
+    tags: tags.length ? tags : undefined,
     // The reference's own credits that apply to the tune, else the release's that apply to the track.
     artists:
       creditLine((ref.credits ?? []).filter(onTune), model) ||

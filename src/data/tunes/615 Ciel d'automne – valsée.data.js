@@ -14,10 +14,10 @@ H: I first heard Ciel d'automne in the monthly Parisian “session québecoise�
 Z: abc-copyright CC BY-NC-SA 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/)
 L: 1/8
 K: Dmaj
-|:f3edc | d3AF2|G2A3B | A3 GFE|D2d3c |B3AGF | G2A3B | A3Bc/d/e/f/|
+|:f3e dc | d3AF2|G2A3B | A3 G FE|D2d3c |B3A GF | G2A3B | A3B c/d/e/f/|
 g4-gf| e2d3e|fdA2F2 |G4 AB|A2d2cd| efg3e|1 edd2c2 | d2"<("">)"Acde:|2 edd2c2 | d4cA||
-|:B3cd2| A2F4|B3dc2| A6|B3cd2| A2F2d2|efg3f| e3"<("">)"def|
-g4f2 |e3de2|fdA2F2| G4AB|A2d2cd| efg3f| edd2c2|1 d4zA:|2 d2Ac!D.C.!de|]]
+|:B3cd2| A2F4|B3dc2| A6|B3cd2| A2F2d2|efg3f| e3"<("">)"d ef|
+g4f2 |e3de2|fdA2F2| G4AB|A2d2cd| efg3f| edd2c2|1 d4zA:|2 d2Ac !D.C.!de|]]
 `, //This waltz setting came to me (Malcolm) on 2026-09-21.
 			`
 X: 1
