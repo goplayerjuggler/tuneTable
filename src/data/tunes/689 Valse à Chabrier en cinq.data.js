@@ -6,7 +6,7 @@ X:1
 T:Valse à Chabrier en cinq
 C:Malcolm Schonfield
 R:valse à 5 temps
-H:Ceci est simplement un arrangment de la [valse à Chabrier](ttId=508) pour la jouer à cinq temps. Je me suis mis ici comme « compositeur », mais « arrangeur » aurait été plus juste. (Mais le format ABC ne le permet pas…)
+H:Ceci est simplement un arrangment de la [valse à Chabrier](ttId=508) pour la jouer à cinq temps. Je me suis mis ici comme « compositeur », mais « arrangeur » aurait été plus approprié. (Mais le format ABC ne le permet pas…)
 Z:abc-copyright CC BY-NC-SA 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/)
 M:5/4
 L:1/4
