@@ -25,5 +25,6 @@ GAG|cB~A|Gcd|e-!>!~e/d/e/f/|g.ag|"Bb (Gm)"fd/e/d/e/|fg/f/e/d/|[1c3:|[2c2.G||
 	parts: "AABC",
 	groups: "alora",
 	contourShift: -1,
+	ttId: 508,
 	fileDate: "2026-08-28"
 };

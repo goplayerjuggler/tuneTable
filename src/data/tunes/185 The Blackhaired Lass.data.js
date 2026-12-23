@@ -1,4 +1,5 @@
 export default {
+	parts: "AB",
 	abc: `X:1
 T:The Blackhaired Lass
 R:reel

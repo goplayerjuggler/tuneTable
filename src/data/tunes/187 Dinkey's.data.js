@@ -1,4 +1,5 @@
 export default {
+	parts: "AABB",
 	abc: `X:1
 T:Dinkey's
 C:Francie Dearg O'Byrne

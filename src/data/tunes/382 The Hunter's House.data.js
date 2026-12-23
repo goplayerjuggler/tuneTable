@@ -1,4 +1,5 @@
 export default {
+	parts: "AABB",
 	incipit: `X: 1
 T:The Hunter's House
 C: Ed Reavy
