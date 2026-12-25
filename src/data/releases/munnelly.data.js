@@ -79,6 +79,19 @@ export default [
 			{ name: "Caitríona Ní Cheannabháin", instrument: "voc" }
 		],
 		references: [
+			// {
+			// 	url: "https://munnellymusic.bandcamp.com/track/mick-conneelys-fling-the-piper-barry",
+			// 	trackNumber: 1,
+			// 	tunes: [
+			// 		{ theSessionId: , n:  },
+			// 		{ theSessionId: , n: //, startTime: "01:42"
+			// 			},
+			// 		{ theSessionId: , n: //, startTime: "01:42"
+			// 			}
+			// 	]
+			// 	credits: ["conneely_mi", "munnelly_da"],
+			// 	// duration: "2:57"
+			// },
 			{
 				url: "https://munnellymusic.bandcamp.com/track/mick-conneelys-fling-the-piper-barry",
 				trackNumber: 2,

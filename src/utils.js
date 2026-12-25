@@ -1,3 +1,4 @@
+import { referenceTags } from "./settings.js";
 /**
  * Adds line breaks to plain text to limit width, preserving words where possible.
  * @param {string} text - The input plain text.
@@ -151,7 +152,7 @@ const formatReference = (ref, acc, setUpCrossRefLink = noCrossRefLink) => {
 	const tuneListHtml = ref._tuneList
 		? `<div class="notes tune-list">${formatNoteLinks(ref._tuneList, setUpCrossRefLink)}</div>`
 		: "";
-	const tags = [].concat(ref.tags ?? []);
+	const tags = referenceTags(ref);
 	const tagsHtml = tags.length
 		? `<div class="reference-tags">${acc.tagHtml ? tags.map(acc.tagHtml).join(" ") : `tags: ${tags.join(", ")}`}</div>`
 		: "";

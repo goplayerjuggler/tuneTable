@@ -27,9 +27,8 @@ B|:AFE F2E DED D2B|AFE F2E DFA B2d|
 	fileDate: "2026-06-03",
 	references: [
 		{
-			tunes: [{ theSessionId: 5867, n: 3 }],
+			singleTune: { n: 3, name: "The geese in the bog" },
 			url: "https://www.itma.ie/playlists/alan-morrisroe-columbia/?track=1",
-			// n: 3,
 			year: 1929,
 			tags: "78",
 			credits: [{ id: "carney_mi" }]

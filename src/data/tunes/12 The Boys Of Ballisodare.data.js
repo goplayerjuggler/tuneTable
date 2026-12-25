@@ -4,11 +4,6 @@ export default {
 	abc: `X:1
 T:The Boys Of Ballisodare
 R:hop jig
-F:https://youtu.be/cuxgx5lwb8Y
-S:Joseph Mannion, accordion; Ellen O’Gorman, fiddle; Donal Clancy, guitar; Donnchadh Gough, bodhrán
-H:I’m very struck by how they play this set. Fast and forward-moving; and there’s something unstoppable about it that reminds me of how “bourrées à 3 temps” from Auvergne or Limousin are sometimes played. I vaguely remember someone comparing them to how a tractor ploughs a field – it doesn’t stop!
-N:The Boys of Ballosodare / [James Kelly's](theSessionId=1492) / [Cucanandy](theSessionId=1374)
-N:Craiceann Bodhrán Festival 2024
 Z:abc-transcription Malcolm Schonfield
 Z:abc-copyright CC BY-NC-SA 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/)
 L:1/8
@@ -24,9 +19,27 @@ K:Gmajor
 	theSessionSettingId: 14690,
 	references: [
 		{
+			type: "video",
+			notes: `Craiceann Bodhrán Festival 2024
+I’m very struck by how they play this set. Fast and forward-moving; and there’s something unstoppable about it that reminds me of how French “bourrées à 3 temps” from Auvergne or Limousin are sometimes played. I vaguely remember someone comparing them to how a tractor ploughs a field – it doesn’t stop!`,
+			url: "https://youtu.be/cuxgx5lwb8Y",
+			credits: [
+				{ name: "Joseph Mannion", instrument: "accordion" },
+				{ name: "Ellen O’Gorman", instrument: "fiddle" },
+				{ name: "Donal Clancy", instrument: "guitar" },
+				{ name: "Donnchadh Gough", instrument: "bodhrán" }
+			],
+			tunes: [
+				// N:The Boys of Ballosodare / James Kelly/Cucanandy
+				{ theSessionId: 1340, name: "The Boys of Ballosodare", abcX: 1 },
+				{ theSessionId: 1492, abcX: 1 },
+				{ theSessionId: 1374, abcX: 1 }
+			]
+		},
+		{
 			url: "https://www.itma.ie/people/martin-wynne/?track=4",
-			artists: "James Lad O'Beirne, fiddle; Martin Wynne, fiddle",
-			notes: `The boys of Ballisodare, hop jig; Tommy Hunt's, hop jig`
+			credits: ["obeirne_la", "wynne_ma"],
+			tunes: [1340, { name: "Tommy Hunt's", rhythm: "hop jig" }]
 		}
 	]
 };

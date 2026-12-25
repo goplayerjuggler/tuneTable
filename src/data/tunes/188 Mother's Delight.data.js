@@ -1,5 +1,6 @@
 export default {
 	groups: "su",
+	parts: "AABB",
 	aka: "Sean Frank's",
 	abc: `X:1
 T:Mother's Delight
@@ -20,10 +21,21 @@ GBeB GEED FAAG FDED|G2GF GFEG BGFG E3F:|`,
 	references: [
 		{
 			url: "https://www.itma.ie/playlists/padraics-picks-june-2026/?track=8",
+			catalogue:
+				"[seth-289725-301083](https://itma.accesstomemory.org/seth-289725-301083)",
+			credits: ["casey_bo"],
+			year: 1973
+		},
+		{
+			n: "7 1/4",
+			url: "https://www.itma.ie/playlists/alan-morrisroe-columbia/?track=3",
+			credits: [
+				{ id: "clarke_ja", name: "James Clarke" },
+				{ id: "u", instrument: "piano" }
+			],
 			notes:
-				"(1973) itma catalogue: [seth-289725-301083](https://itma.accesstomemory.org/seth-289725-301083)",
-			artists: "Bobby Casey, fiddle"
+				"A distinctive setting with some interesting ideas, switching between different modes (major, minor, mixo). It ends with AABBA.",
+			tags: ["78", "mode switching"]
 		}
-	],
-	fileDate: "2026-08-03"
+	]
 };

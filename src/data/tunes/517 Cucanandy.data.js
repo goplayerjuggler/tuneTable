@@ -5,8 +5,7 @@ export default {
 T: Cucanandy
 R:hop jig
 Z:abc-transcription Malcolm Schonfield
-N:I adapted this from a score on thesession. The chords are just a sketch.
-S:Joseph Mannion, accordion; Ellen O’Gorman, fiddle; Donal Clancy, guitar; Donnchadh Gough, bodhrán
+H:I adapted this from a score on thesession. The chords are just a sketch.
 M:9/8
 L:1/8
 K: G
@@ -17,12 +16,5 @@ K: G
 P:Variations/embellishments
 "_v0"B3 B2 A G2 A||"_v1"A2!slide!B-B2A||"_v2"Bcd e2d e3||"_v3"B2g e2d e2d ||"_v4"B2g f2d e2d ||"_v5 (coda)"B2e e2d "C"!fermata!e3 |]
 `,
-	theSessionId: 1374,
-	crossReferences: [
-		{
-			theSessionId: 1340,
-			index: 0
-			// The Boys of Ballosodare / James Kelly's / Cucanandy - bodhrán festival
-		}
-	]
+	theSessionId: 1374
 };

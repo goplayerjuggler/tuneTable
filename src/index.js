@@ -36,6 +36,7 @@ import { eventBus } from "./modules/events/EventBus.js";
 import javascriptify from "@goplayerjuggler/abc-tools/src/javascriptify.js";
 import IntroModal from "./modules/modals/IntroModal.js";
 import { formatReference } from "./utils.js";
+import { referenceTags } from "./settings.js";
 import { artistInfoTest, linkArtists, namesOf, openArtistDialog } from "./modules/modals/artistDialog.js";
 import {
 	createEntityModel,
@@ -899,13 +900,13 @@ function getTuneMetadata(tune) {
 	].filter(Boolean);
 }
 
-// The tags a tune gets from its references (and their releases and artists).
+// The tags a tune gets from its references (and their releases and, if enabled, artists).
 // They are rendered with the reference, not with the tune, but filter it too.
 function getFilterMetadata(tune) {
 	return [
 		...getTuneMetadata(tune),
 		...tune.combinedReferences.flatMap((ref) =>
-			[].concat(ref.tags ?? []).map((value) => ({ type: "tag", value }))
+			referenceTags(ref).map((value) => ({ type: "tag", value }))
 		)
 	];
 }

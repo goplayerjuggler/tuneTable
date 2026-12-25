@@ -104,7 +104,7 @@ Every field is optional unless stated. At least one *identifier* must be non-nul
 | reference | `id` (local); or a release identifier (`releaseId`, `mbId`, `discogsId`, `theSessionRecordingId`) + `trackNumber`; or, failing both, `urls[0]` | `type` (default `audio` if it has a release), `language`, `title`, `year`, `duration`, `notes`, `urls` (or `url`, one string), `tunes`, `credits`, `tags` |
 | instrument | the key | `{ qId, en, fr, enPlural }` (`enPlural` only if the guessed plural of `en` is wrong) |
 
-**Tags** (`tags`: an array, or one string) work on artists, releases and references as they do on tunes. A hydrated reference carries its own tags, its release's, and those of the artists (and band members) credited on that tune; `unsure` credits are left out. They are shown with the reference, and the tunes it is on can be searched and filtered by them.
+**Tags** (`tags`: an array, or one string) work on artists, releases and references as they do on tunes. A hydrated reference carries its own tags and its release's in `tags`, and those of the artists (and band members) credited on that tune in `artistTags`; `unsure` credits are left out. Artist tags are used only if the run-time setting `enableArtistTags` is on (`src/settings.js`; default off; `?enableArtistTags=true`); the artist popup shows an artist's tags either way. Tags in use are shown with the reference, and the tunes it is on can be searched and filtered by them.
 
 A reference's two lists:
 

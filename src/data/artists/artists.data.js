@@ -25,6 +25,13 @@ export default [
 		url: "https://en.wikipedia.org/wiki/Vincent_Broderick_(musician)"
 	},
 	{
+		id: "casey_bo",
+		name: "Bobby Casey",
+		instrument: "fiddle",
+		tags: ["Miltown Malbay", "London"],
+		notes: "info from [itma](https://www.itma.ie/playlists/wcss_1999)"
+	},
+	{
 		id: "carney_mi",
 		name: "Michael Carney",
 		b: 1872,
@@ -39,6 +46,14 @@ export default [
 		instrument: "fiddle",
 		url: "https://www.itma.ie/playlists/selections-from-the-caoimhin-mac-aoidh-collection-may-2025"
 	},
+	{
+		id: "clarke_ja",
+		name: "James Clarke",
+		instrument: "fiddle",
+		aka: ["James Clark", "Jim Clarke", "Jim Clark"],
+		url: "https://www.itma.ie/people/james-clarke/",
+		tags: "1930s"
+	},
 	{ id: "clarke_te", name: "Teresa Clarke", instruments: ["fiddle", "piano"] },
 	{
 		id: "conneely_mi",
@@ -51,7 +66,7 @@ export default [
 		name: "Tony De Marco",
 		instrument: "fiddle",
 		c: "US",
-		//tags: ["sligo", "bluegrass"],
+		tags: ["sligo", "bluegrass"],
 		url: "https://www.itma.ie/people/tony-demarco"
 	},
 	{
@@ -139,7 +154,7 @@ export default [
 		theSessionComposerId: 491,
 		instrument: "bouzouki",
 		d: "2026?",
-		//tags: ["Fermanagh", "Co. Cavan"],
+		tags: ["Fermanagh", "Co. Cavan"],
 		notes: "I got this info from some comments on thesession.org"
 	},
 	{ id: "molloy_ma", name: "Matt Molloy", instrument: "flute" },
@@ -166,6 +181,16 @@ export default [
 		instrument: "accordion"
 	},
 	{
+		id: "obeirne_la",
+		name: "Lad O'Beirne",
+		aka: ["James Lad O'Beirne", "James 'Lad' O'Beirne"],
+		instrument: "fiddle",
+		b: 1911,
+		d: 1980,
+		url: "www.itma.ie/people/james-lad-obeirne/",
+		tags: ["Sligo", "New York"]
+	},
+	{
 		id: "oconnor_mi",
 		name: "Mick O’Connor",
 		instrument: "banjo",
@@ -175,7 +200,9 @@ Mick has been playing the banjo since 1967 and toured extensively all over the w
 3. The  intro to an Enda Scahill [podcast](https://www.youtube.com/watch?v=lznc4KH0Cek):
 London’s Mick O’Connor, All Ireland winner on the tenor banjo in 1971, has been playing since 1967 and is a veteran of the great days of the London Irish music scene of the 1960s, 70s and 80s. In 2013, he was honoured by Comhaltas Ceoltóirí Éireann, which bestowed its Bardic Award on him for his “exceptional contribution to the promotion of Ireland’s cultural traditions”. He's one of the true gentlemen of Irish music, a fantastic music historian and has an encyclopaedic knowledge of Irish musicians worldwide over 50 years of playing and touring. A master story teller with a wicked sense of wit and humour, you're going to love this episode!
 4. [Special Contribution Award / Gradam na gCeoltóirí 2017 Mick O’Connor, Co. Dublin](https://www.tg4.ie/en/other-brands/gradam-ceoil/previous-winners/special-contribution/)
-`
+5. Mick is a member of the [Wraggle Taggle Ceilidh Band](https://www.wraggletaggle.com/about)
+`,
+		tags: ["London", "Humour"]
 	},
 	{
 		id: "ocurrain_ca",
@@ -224,5 +251,14 @@ London’s Mick O’Connor, All Ireland winner on the tenor banjo in 1971, has b
 		id: "u",
 		name: "?" //unidentified
 	},
-	{ id: "whelan_ed", name: "Eddie Whelan", instrument: "guitar" }
+	{ id: "whelan_ed", name: "Eddie Whelan", instrument: "guitar" },
+	{
+		id: "wynne_ma",
+		name: "Martin Wynne",
+		instrument: "fiddle",
+		b: 1913,
+		d: 1998,
+		url: "https://www.itma.ie/people/martin-wynne",
+		tags: ["Sligo", "New York"]
+	}
 ];
